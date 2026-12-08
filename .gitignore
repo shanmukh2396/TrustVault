@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+backend/.env
+frontend/.env
+.env.local
+.env.*.local
+backend/private_storage/
+backend/dist/
+frontend/dist/
+*.log
+.DS_Store
+*.tsbuildinfo
