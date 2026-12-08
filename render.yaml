@@ -21,8 +21,10 @@ services:
         sync: false
       - key: MONGODB_DB_NAME
         value: "trustvault"
+      - key: FRONTEND_URL
+        value: "https://frontend-rho-lake-61.vercel.app"
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: "https://frontend-rho-lake-61.vercel.app"
       - key: SESSION_SECRET
         generateValue: true
       - key: AUDIT_CHECKPOINT_SECRET

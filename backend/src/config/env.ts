@@ -13,7 +13,7 @@ const envSchema = z.object({
   TRUST_PROXY: z
     .string()
     .optional()
-    .transform((v) => v === 'true'),
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
 
   MONGODB_URI: z
     .string()
@@ -29,7 +29,7 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v === undefined ? undefined : v === 'true')),
-  COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('lax'),
+  COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).optional(),
 
   AUDIT_GENESIS_HASH: z
     .string()
@@ -65,11 +65,27 @@ if (!parsed.success) {
 }
 
 const raw = parsed.data;
+const isProd = raw.NODE_ENV === 'production';
 const effectiveCheckpointSecret = raw.AUDIT_CHECKPOINT_SECRET || raw.SESSION_SECRET;
 const effectiveMaxFileSizeBytes = raw.MAX_FILE_SIZE ?? raw.MAX_FILE_SIZE_BYTES ?? 10 * 1024 * 1024;
-const originsSource = raw.ALLOWED_ORIGINS || raw.CORS_ORIGIN || raw.FRONTEND_URL;
 
-if (raw.NODE_ENV === 'production') {
+export function normalizeOrigin(origin: string): string {
+  return origin.trim().replace(/\/+$/, '');
+}
+
+const originCandidates = [
+  ...(raw.ALLOWED_ORIGINS ? raw.ALLOWED_ORIGINS.split(',') : []),
+  ...(raw.CORS_ORIGIN ? raw.CORS_ORIGIN.split(',') : []),
+  raw.FRONTEND_URL,
+  'https://frontend-rho-lake-61.vercel.app',
+  ...(isProd ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173']),
+];
+
+const normalizedOrigins = Array.from(
+  new Set(originCandidates.map(normalizeOrigin).filter(Boolean))
+);
+
+if (isProd) {
   if (!process.env.MONGODB_URI) {
     console.error('MONGODB_URI must be explicitly configured in production (MongoDB Atlas).');
     process.exit(1);
@@ -86,17 +102,20 @@ if (raw.NODE_ENV === 'production') {
   }
 }
 
+const effectiveCookieSecure =
+  raw.COOKIE_SECURE !== undefined ? raw.COOKIE_SECURE : isProd;
+const effectiveCookieSameSite: 'strict' | 'lax' | 'none' =
+  raw.COOKIE_SAME_SITE ?? (isProd ? 'none' : 'lax');
+
 export const env = {
   ...raw,
+  TRUST_PROXY: raw.TRUST_PROXY !== undefined ? raw.TRUST_PROXY : isProd,
   AUDIT_CHECKPOINT_SECRET: effectiveCheckpointSecret,
   MAX_FILE_SIZE_BYTES: effectiveMaxFileSizeBytes,
-  IS_PROD: raw.NODE_ENV === 'production',
-  COOKIE_SECURE_EFFECTIVE:
-    raw.COOKIE_SECURE !== undefined ? raw.COOKIE_SECURE : raw.NODE_ENV === 'production',
+  IS_PROD: isProd,
+  COOKIE_SECURE_EFFECTIVE: effectiveCookieSecure,
+  COOKIE_SAME_SITE: effectiveCookieSameSite,
   LOCAL_STORAGE_ABS_DIR: path.resolve(process.cwd(), raw.LOCAL_STORAGE_DIR),
   AUDIT_CHECKPOINT_ABS_FILE: path.resolve(process.cwd(), raw.AUDIT_CHECKPOINT_FILE),
-  CORS_ORIGINS: originsSource
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean),
+  CORS_ORIGINS: normalizedOrigins,
 };

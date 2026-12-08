@@ -2,7 +2,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { env } from './config/env';
+import { env, normalizeOrigin } from './config/env';
 import { dashboardStats } from './controllers/documentController';
 import { checkMongoHealth } from './db/mongo';
 import { requireAuth } from './middleware/authMiddleware';
@@ -47,15 +47,16 @@ export function createApp(options: CreateAppOptions = {}) {
           callback(null, true);
           return;
         }
-        if (env.CORS_ORIGINS.includes(origin)) {
+        if (env.CORS_ORIGINS.includes(normalizeOrigin(origin))) {
           callback(null, true);
           return;
         }
-        callback(new Error('CORS origin not allowed'));
+        callback(null, false);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+      optionsSuccessStatus: 204,
     })
   );
 

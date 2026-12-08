@@ -678,5 +678,25 @@ describe('TrustVault MongoDB Security Hard-Gate Suite', () => {
       const verifyRes = await adminSession.agent.get('/api/audit/verify');
       expect(verifyRes.body.verification.valid).toBe(true);
     });
+
+    it('handles allowed and disallowed CORS preflight requests cleanly without HTTP 500', async () => {
+      const allowedPre = await request(app)
+        .options('/api/auth/login')
+        .set('Origin', 'https://frontend-rho-lake-61.vercel.app')
+        .set('Access-Control-Request-Method', 'POST')
+        .set('Access-Control-Request-Headers', 'Content-Type, X-CSRF-Token');
+      expect(allowedPre.status).toBe(204);
+      expect(allowedPre.headers['access-control-allow-origin']).toBe(
+        'https://frontend-rho-lake-61.vercel.app'
+      );
+      expect(allowedPre.headers['access-control-allow-credentials']).toBe('true');
+
+      const blockedPre = await request(app)
+        .options('/api/auth/login')
+        .set('Origin', 'https://evil-attacker.example')
+        .set('Access-Control-Request-Method', 'POST');
+      expect(blockedPre.status).toBeLessThan(500);
+      expect(blockedPre.headers['access-control-allow-origin']).toBeUndefined();
+    });
   });
 });
