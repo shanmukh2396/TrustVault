@@ -848,3 +848,221 @@ Final instruction: Fix only the issues necessary for CORS,
 authentication, and deployment compatibility. Preserve all remaining
 application logic and security guarantees. Make the application work in
 both deployed production and localhost environments.
+## 8. Fix Registration, Login, 401 Unauthorized, and 500 Internal Server Errors – Verify Deployment and Push to GitHub
+
+**Project:** TrustVault – Secure Document Sharing System
+
+**Production URLs:**
+- Frontend (Vercel): https://frontend-rho-lake-61.vercel.app/
+- Backend (Render): https://trustvault-i9k1.onrender.com
+- GitHub repository: https://github.com/shanmukh2396/TrustVault.git
+- Branch: `main`
+
+### Problem Description
+
+When attempting to register, sign in, or log in to the deployed application, the browser console displays errors similar to:
+
+```text
+Failed to load resource: the server responded with a status of 401 ()
+api/auth/register:1 Failed to load resource: the server responded with a status of 500 ()
+```
+
+These errors indicate that the authentication flow is not working correctly in the deployed application.
+
+### Main Objective
+
+Thoroughly investigate and fix all registration, login, authentication, and API communication issues. Ensure the complete authentication flow works correctly in both production deployment and localhost.
+
+### 1. Inspect the Existing Project
+
+- Examine the complete frontend and backend code before making changes.
+- Inspect authentication routes, controllers, middleware, services, models, and API configuration.
+- Check the frontend registration and login components and their API requests.
+- Inspect environment variables and deployment configuration.
+- Check Render backend logs and identify the actual cause of the 500 errors.
+- Identify why the application returns 401 responses.
+- Do not assume the cause without examining the code and logs.
+- Do not recreate the project or replace the existing authentication implementation unnecessarily.
+
+### 2. Fix Registration (500 Internal Server Error)
+
+Investigate and resolve all possible causes of registration failures, including:
+
+- MongoDB Atlas connection and database configuration.
+- Mongoose user model and schema validation.
+- Required registration fields and request-body validation.
+- Password hashing and password validation.
+- Duplicate email or username handling.
+- Missing or incorrectly configured environment variables.
+- JWT secret and token-generation configuration, if JWT is used.
+- Backend route and controller errors.
+- Incorrect frontend API request payloads.
+- CORS and request-header configuration.
+- Production-only errors that do not occur locally.
+
+Ensure that registration:
+1. Accepts valid user details.
+2. Validates all required fields.
+3. Securely hashes the password before saving.
+4. Saves the user successfully in MongoDB Atlas.
+5. Handles duplicate accounts with an appropriate response.
+6. Returns the correct response and authentication information according to the existing authentication design.
+7. Displays meaningful errors in the frontend instead of generic failures.
+
+Never store plain-text passwords or expose sensitive server errors to the frontend.
+
+### 3. Fix Login and 401 Unauthorized Errors
+
+Investigate why login or protected API requests return 401 errors.
+
+Verify:
+
+- Email and password comparison.
+- Password hashing compatibility.
+- JWT generation and verification, if JWT authentication is implemented.
+- Token expiration and refresh handling, if applicable.
+- Authorization header format.
+- Frontend token storage and retrieval.
+- Authentication middleware.
+- User lookup and account validation.
+- Protected route configuration.
+- Cookie settings, including `SameSite`, `Secure`, credentials, and domain settings, if cookie-based authentication is used.
+
+Make sure the frontend and backend follow the same authentication strategy. Do not introduce JWT authentication if the existing project intentionally uses a different session strategy.
+
+Ensure that:
+1. A registered user can log in with valid credentials.
+2. Invalid credentials return an appropriate 401 response.
+3. Valid authentication information is stored or transmitted securely.
+4. Protected routes work after successful login.
+5. Refreshing the page does not unexpectedly log out the user.
+6. Logging out invalidates or clears the authentication state correctly.
+7. Expired or invalid tokens are handled safely.
+8. Unauthorized users cannot access protected resources.
+
+Do not disable authentication middleware or remove authorization checks just to eliminate 401 errors.
+
+### 4. Fix Frontend and Backend API Communication
+
+Verify the frontend API configuration and ensure that all authentication requests reach the correct backend.
+
+Production backend:
+`https://trustvault-i9k1.onrender.com`
+
+Production frontend:
+`https://frontend-rho-lake-61.vercel.app`
+
+Local development should also work without manually changing source code.
+
+Check and correct:
+- API base URL configuration.
+- Vite environment variables.
+- Render environment variables.
+- Axios or Fetch configuration.
+- Request headers.
+- Credentials configuration.
+- CORS origin configuration.
+- HTTP methods and endpoint paths.
+- JSON request and response handling.
+
+Use environment-based configuration for production and development.
+
+Do not hardcode production URLs throughout the application.
+
+Ensure that CORS allows the actual frontend origin and the required localhost development origin. Do not use unrestricted wildcard CORS when credentials are enabled.
+
+### 5. Verify the Complete Authentication Flow
+
+Test the following scenarios in the actual application:
+
+**Registration**
+- Register a new user with valid details.
+- Register using an existing email.
+- Submit missing or invalid fields.
+- Verify the user is stored correctly in MongoDB.
+- Verify that passwords are hashed.
+
+**Login**
+- Log in with valid credentials.
+- Log in with an incorrect password.
+- Log in with an unregistered email.
+- Verify that successful login establishes the expected authentication state.
+
+**Protected Routes**
+- Access protected routes after successful login.
+- Access protected routes without authentication.
+- Access protected routes with an invalid or expired token, if JWT is used.
+- Refresh the browser after login.
+- Log out and verify protected access is denied.
+
+**Deployment**
+- Test registration and login on the deployed Vercel frontend.
+- Verify requests reach the deployed Render backend.
+- Inspect browser Network and Console errors.
+- Inspect Render logs for server-side errors.
+- Confirm that localhost frontend and backend authentication also work.
+
+### 6. Preserve Existing Functionality and Security
+
+IMPORTANT:
+
+- Do not modify unrelated application features.
+- Do not change the existing UI design unnecessarily.
+- Do not remove existing routes or business logic.
+- Do not weaken authentication or authorization.
+- Do not expose MongoDB credentials, JWT secrets, passwords, or private environment variables.
+- Do not commit `.env` files or secrets.
+- Keep MongoDB Atlas and Mongoose as the database implementation.
+- Preserve the existing document-sharing and permission-management functionality.
+- Ensure that all previous security requirements remain intact.
+
+### 7. Run Tests and Verify the Fix
+
+- Run the backend build.
+- Run the frontend build.
+- Run existing automated tests.
+- Add or update authentication tests where necessary.
+- Test registration and login endpoints.
+- Verify the response status codes and response payloads.
+- Check that no PostgreSQL or Prisma configuration is accidentally reintroduced.
+- Fix any errors introduced by the changes.
+
+Do not claim that deployment or authentication is fixed unless it has actually been tested.
+
+If access to Render logs, deployment settings, environment variables, or production services is unavailable, clearly identify what could not be verified and provide the exact remaining action.
+
+### 8. Push Changes to GitHub
+
+After completing the fixes:
+
+1. Inspect `git status`.
+2. Review all modified files.
+3. Ensure `.env`, credentials, secrets, build artifacts, and unnecessary files are not committed.
+4. Run the required builds and tests.
+5. Commit the complete relevant changes with a meaningful message, such as:
+
+`fix: resolve registration, login, and authentication errors`
+
+6. Push the changes to the existing GitHub repository:
+
+`https://github.com/shanmukh2396/TrustVault.git`
+
+7. Push to the existing `main` branch without overwriting remote history.
+8. Verify that the commit is present on GitHub.
+
+### Final Expected Result
+
+The TrustVault application must:
+
+- Register new users successfully.
+- Log in existing users successfully.
+- Handle invalid credentials correctly.
+- Eliminate unintended 401 authentication errors.
+- Eliminate the 500 registration error.
+- Maintain secure authentication and protected routes.
+- Work on both localhost and production deployment.
+- Connect correctly between Vercel, Render, and MongoDB Atlas.
+- Preserve all existing project features and security logic.
+- Have all relevant verified changes pushed to GitHub.
+
+**Final report:** Provide the root causes identified, files modified, fixes implemented, build and test results, production verification results, any remaining deployment actions, and the GitHub commit hash.
