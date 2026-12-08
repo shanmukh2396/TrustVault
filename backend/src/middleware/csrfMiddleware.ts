@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { env, normalizeOrigin } from '../config/env';
+import { isAllowedOrigin } from '../config/env';
 import { safeEqual } from '../utils/crypto';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -15,7 +15,7 @@ export function requireCsrf(req: Request, res: Response, next: NextFunction) {
   }
 
   const origin = req.headers.origin;
-  if (origin && env.CORS_ORIGINS.length > 0 && !env.CORS_ORIGINS.includes(normalizeOrigin(origin))) {
+  if (origin && !isAllowedOrigin(origin)) {
     res.status(403).json({ error: 'Origin not permitted.' });
     return;
   }

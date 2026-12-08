@@ -82,6 +82,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await api.post('/auth/logout');
+    } catch {
+      // Always clear local session state even if server session already expired
     } finally {
       setUser(null);
       setExpiresAt(null);

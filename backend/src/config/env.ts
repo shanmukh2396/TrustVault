@@ -73,6 +73,9 @@ export function normalizeOrigin(origin: string): string {
   return origin.trim().replace(/\/+$/, '');
 }
 
+const VERCEL_PROJECT_ORIGIN_REGEX =
+  /^https:\/\/(?:frontend|trustvault)(?:-[a-z0-9-]+)?-shanmukh2396(?:s-projects)?\.vercel\.app$/i;
+
 const originCandidates = [
   ...(raw.ALLOWED_ORIGINS ? raw.ALLOWED_ORIGINS.split(',') : []),
   ...(raw.CORS_ORIGIN ? raw.CORS_ORIGIN.split(',') : []),
@@ -84,6 +87,14 @@ const originCandidates = [
 const normalizedOrigins = Array.from(
   new Set(originCandidates.map(normalizeOrigin).filter(Boolean))
 );
+
+export function isAllowedOrigin(origin: string): boolean {
+  const normalized = normalizeOrigin(origin);
+  if (normalizedOrigins.includes(normalized)) {
+    return true;
+  }
+  return VERCEL_PROJECT_ORIGIN_REGEX.test(normalized);
+}
 
 if (isProd) {
   if (!process.env.MONGODB_URI) {

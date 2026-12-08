@@ -72,7 +72,6 @@ export function UploadDocumentPage() {
       formData.append('file', file);
 
       const res = await api.post<{ document: DocumentItem }>('/documents/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (evt) => {
           if (evt.total) {
             setProgress(Math.round((evt.loaded / evt.total) * 100));

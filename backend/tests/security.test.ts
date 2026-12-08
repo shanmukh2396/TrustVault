@@ -693,10 +693,19 @@ describe('TrustVault MongoDB Security Hard-Gate Suite', () => {
 
       const blockedPre = await request(app)
         .options('/api/auth/login')
-        .set('Origin', 'https://evil-attacker.example')
+        .set('Origin', 'https://evil-attacker.vercel.app')
         .set('Access-Control-Request-Method', 'POST');
       expect(blockedPre.status).toBeLessThan(500);
       expect(blockedPre.headers['access-control-allow-origin']).toBeUndefined();
+
+      const previewPre = await request(app)
+        .options('/api/auth/login')
+        .set('Origin', 'https://frontend-git-main-shanmukh2396s-projects.vercel.app')
+        .set('Access-Control-Request-Method', 'POST');
+      expect(previewPre.status).toBe(204);
+      expect(previewPre.headers['access-control-allow-origin']).toBe(
+        'https://frontend-git-main-shanmukh2396s-projects.vercel.app'
+      );
     });
 
     it('returns 200 authenticated:false on /api/auth/session when logged out while keeping /api/auth/me 401', async () => {

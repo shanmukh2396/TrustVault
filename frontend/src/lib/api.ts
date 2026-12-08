@@ -29,11 +29,45 @@ api.interceptors.request.use((config) => {
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     const token = inMemoryCsrfToken || readCsrfCookie();
     if (token) {
-      config.headers['X-CSRF-Token'] = token;
+      if (typeof config.headers?.set === 'function') {
+        config.headers.set('X-CSRF-Token', token);
+      } else {
+        config.headers['X-CSRF-Token'] = token;
+      }
     }
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  async (err) => {
+    if (axios.isAxiosError(err) && err.config && err.response?.status === 403) {
+      const data = err.response.data as { error?: string } | undefined;
+      const cfg = err.config as typeof err.config & { _csrfRetried?: boolean };
+      if (data?.error === 'Invalid or missing CSRF token.' && !cfg._csrfRetried) {
+        cfg._csrfRetried = true;
+        try {
+          const sess = await api.get<{ authenticated: boolean; csrfToken: string | null }>(
+            '/auth/session'
+          );
+          if (sess.data.authenticated && sess.data.csrfToken) {
+            setCsrfToken(sess.data.csrfToken);
+            if (typeof cfg.headers?.set === 'function') {
+              cfg.headers.set('X-CSRF-Token', sess.data.csrfToken);
+            } else if (cfg.headers) {
+              cfg.headers['X-CSRF-Token'] = sess.data.csrfToken;
+            }
+            return api.request(cfg);
+          }
+        } catch {
+          // Fall through to original error
+        }
+      }
+    }
+    return Promise.reject(err);
+  }
+);
 
 export function extractErrorMessage(err: unknown, fallback = 'Request failed.'): string {
   if (axios.isAxiosError(err)) {
