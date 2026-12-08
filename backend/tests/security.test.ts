@@ -698,5 +698,21 @@ describe('TrustVault MongoDB Security Hard-Gate Suite', () => {
       expect(blockedPre.status).toBeLessThan(500);
       expect(blockedPre.headers['access-control-allow-origin']).toBeUndefined();
     });
+
+    it('returns 200 authenticated:false on /api/auth/session when logged out while keeping /api/auth/me 401', async () => {
+      const anonSession = await request(app).get('/api/auth/session');
+      expect(anonSession.status).toBe(200);
+      expect(anonSession.body.authenticated).toBe(false);
+      expect(anonSession.body.user).toBeNull();
+
+      const anonMe = await request(app).get('/api/auth/me');
+      expect(anonMe.status).toBe(401);
+
+      const user = await registerTestUser('Session Check', 'sesscheck@trustvault.test');
+      const activeSession = await user.agent.get('/api/auth/session');
+      expect(activeSession.status).toBe(200);
+      expect(activeSession.body.authenticated).toBe(true);
+      expect(activeSession.body.user.email).toBe('sesscheck@trustvault.test');
+    });
   });
 });

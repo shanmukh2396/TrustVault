@@ -4,12 +4,14 @@ import {
   SESSION_COOKIE_NAME,
   setAuthCookies,
 } from '../middleware/authMiddleware';
+import { SessionModel, UserModel } from '../models';
 import {
   loginUser,
   logoutUser,
   registerUser,
   updateUserProfile,
 } from '../services/authService';
+import { sha256Hex } from '../utils/crypto';
 import { loginSchema, registerSchema, updateProfileSchema } from '../validators/schemas';
 
 function getRequestMeta(req: Request) {
@@ -92,6 +94,72 @@ export async function me(req: Request, res: Response) {
     csrfToken: req.authSession!.csrfToken,
     expiresAt: req.authSession!.expiresAt.toISOString(),
   });
+}
+
+export async function sessionStatus(req: Request, res: Response, next: NextFunction) {
+  try {
+    const rawToken = req.cookies?.[SESSION_COOKIE_NAME];
+    if (!rawToken || typeof rawToken !== 'string') {
+      res.status(200).json({
+        authenticated: false,
+        user: null,
+        csrfToken: null,
+        expiresAt: null,
+      });
+      return;
+    }
+
+    const tokenHash = sha256Hex(rawToken);
+    const session = await SessionModel.findOne({ sessionTokenHash: tokenHash }).lean();
+
+    if (!session || session.expiresAt.getTime() <= Date.now()) {
+      if (session) {
+        await SessionModel.deleteOne({ _id: session._id }).catch(() => undefined);
+      }
+      clearAuthCookies(res);
+      res.status(200).json({
+        authenticated: false,
+        user: null,
+        csrfToken: null,
+        expiresAt: null,
+      });
+      return;
+    }
+
+    const user = await UserModel.findById(session.userId, {
+      name: 1,
+      email: 1,
+      role: 1,
+      createdAt: 1,
+    }).lean();
+
+    if (!user) {
+      await SessionModel.deleteOne({ _id: session._id }).catch(() => undefined);
+      clearAuthCookies(res);
+      res.status(200).json({
+        authenticated: false,
+        user: null,
+        csrfToken: null,
+        expiresAt: null,
+      });
+      return;
+    }
+
+    res.status(200).json({
+      authenticated: true,
+      user: {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt.toISOString(),
+      },
+      csrfToken: session.csrfToken,
+      expiresAt: session.expiresAt.toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function updateProfile(req: Request, res: Response, next: NextFunction) {
