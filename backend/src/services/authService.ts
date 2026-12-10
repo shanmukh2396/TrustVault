@@ -268,3 +268,83 @@ export async function updateUserProfile(
     updatedAt: updated.updatedAt,
   };
 }
+
+export async function changeUserPassword(
+  userId: string,
+  currentSessionId: string,
+  input: { currentPassword: string; newPassword: string },
+  meta: RequestContextMeta
+) {
+  const user = await UserModel.findById(userId).select('+passwordHash');
+  if (!user) {
+    throw new AuthError('Authentication required.', 401);
+  }
+
+  const currentMatches = await argon2.verify(user.passwordHash, input.currentPassword);
+  if (!currentMatches) {
+    throw new AuthError('Current password is incorrect.', 401);
+  }
+
+  if (input.currentPassword === input.newPassword) {
+    throw new AuthError('New password must be different from your current password.', 400);
+  }
+
+  const newPasswordHash = await argon2.hash(input.newPassword, ARGON2_OPTIONS);
+  const rawSessionToken = generateSecureToken(32);
+  const sessionTokenHash = sha256Hex(rawSessionToken);
+  const csrfToken = generateSecureToken(32);
+  const expiresAt = computeSessionExpiry();
+  const currentSessionObjectId = new mongoose.Types.ObjectId(currentSessionId);
+
+  await runInTransaction(async (session) => {
+    await UserModel.updateOne(
+      { _id: user._id },
+      { $set: { passwordHash: newPasswordHash } },
+      session ? { session } : undefined
+    );
+
+    // Revoke all other active sessions for this user
+    const revokeResult = await SessionModel.deleteMany(
+      {
+        userId: user._id,
+        _id: { $ne: currentSessionObjectId },
+      },
+      session ? { session } : undefined
+    );
+
+    // Rotate the current session token and CSRF token while keeping this session active
+    await SessionModel.updateOne(
+      { _id: currentSessionObjectId, userId: user._id },
+      {
+        $set: {
+          sessionTokenHash,
+          csrfToken,
+          expiresAt,
+        },
+      },
+      session ? { session } : undefined
+    );
+
+    await appendAuditLog(
+      {
+        actorId: user._id.toString(),
+        action: AuditAction.PASSWORD_CHANGED,
+        metadata: {
+          actorEmail: user.email,
+          actorName: user.name,
+          sessionId: currentSessionId,
+          revokedOtherSessionsCount: revokeResult.deletedCount ?? 0,
+          ip: meta.ip,
+          userAgent: meta.userAgent,
+        },
+      },
+      session
+    );
+  });
+
+  return {
+    rawSessionToken,
+    csrfToken,
+    expiresAt,
+  };
+}

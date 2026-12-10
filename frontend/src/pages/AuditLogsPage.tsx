@@ -33,6 +33,7 @@ const AUDIT_ACTIONS: AuditAction[] = [
   'ACCESS_REVOKED',
   'ACCESS_DENIED',
   'DOCUMENT_DELETED',
+  'PASSWORD_CHANGED',
 ];
 
 export function AuditLogsPage() {

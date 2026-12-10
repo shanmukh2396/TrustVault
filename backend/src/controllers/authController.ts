@@ -6,13 +6,19 @@ import {
 } from '../middleware/authMiddleware';
 import { SessionModel, UserModel } from '../models';
 import {
+  changeUserPassword,
   loginUser,
   logoutUser,
   registerUser,
   updateUserProfile,
 } from '../services/authService';
 import { sha256Hex } from '../utils/crypto';
-import { loginSchema, registerSchema, updateProfileSchema } from '../validators/schemas';
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from '../validators/schemas';
 
 function getRequestMeta(req: Request) {
   return {
@@ -167,6 +173,30 @@ export async function updateProfile(req: Request, res: Response, next: NextFunct
     const parsed = updateProfileSchema.parse(req.body);
     const updated = await updateUserProfile(req.user!.id, parsed);
     res.status(200).json({ user: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function changePassword(req: Request, res: Response, next: NextFunction) {
+  try {
+    const parsed = changePasswordSchema.parse(req.body);
+    const result = await changeUserPassword(
+      req.user!.id,
+      req.authSession!.id,
+      {
+        currentPassword: parsed.currentPassword,
+        newPassword: parsed.newPassword,
+      },
+      getRequestMeta(req)
+    );
+
+    setAuthCookies(res, result.rawSessionToken, result.csrfToken, result.expiresAt);
+    res.status(200).json({
+      message: 'Password changed successfully.',
+      csrfToken: result.csrfToken,
+      expiresAt: result.expiresAt.toISOString(),
+    });
   } catch (err) {
     next(err);
   }

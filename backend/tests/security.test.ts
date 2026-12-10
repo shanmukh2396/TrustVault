@@ -723,5 +723,161 @@ describe('TrustVault MongoDB Security Hard-Gate Suite', () => {
       expect(activeSession.body.authenticated).toBe(true);
       expect(activeSession.body.user.email).toBe('sesscheck@trustvault.test');
     });
+
+    it('changes password securely, invalidates other sessions, rotates current session, audits event, and enforces validation', async () => {
+      const oldPassword = 'OldStrong!Password2026';
+      const newPassword = 'NewStrong!Password2027';
+
+      const userA = await registerTestUser('Alice Pw', 'alice-pw@trustvault.test', oldPassword);
+      const userB = await registerTestUser('Bob Pw', 'bob-pw@trustvault.test', oldPassword);
+
+      // Second active session for User A (Device 2)
+      const device2 = request.agent(app);
+      const dev2Login = await device2.post('/api/auth/login').send({
+        email: userA.user.email,
+        password: oldPassword,
+      });
+      expect(dev2Login.status).toBe(200);
+
+      // Unauthenticated request fails with 401
+      const unauthChange = await request(app)
+        .patch('/api/auth/change-password')
+        .send({ currentPassword: oldPassword, newPassword });
+      expect(unauthChange.status).toBe(401);
+
+      // Missing CSRF token fails with 403
+      const noCsrfChange = await userA.agent
+        .patch('/api/auth/change-password')
+        .send({ currentPassword: oldPassword, newPassword });
+      expect(noCsrfChange.status).toBe(403);
+
+      // Incorrect current password fails with 401
+      const wrongCurrent = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({ currentPassword: 'WrongCurrent!2026', newPassword });
+      expect(wrongCurrent.status).toBe(401);
+
+      // Identical new password fails with 400
+      const identical = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({ currentPassword: oldPassword, newPassword: oldPassword });
+      expect(identical.status).toBe(400);
+
+      // Weak new password fails with 400
+      const weak = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({ currentPassword: oldPassword, newPassword: 'weak' });
+      expect(weak.status).toBe(400);
+
+      // Empty fields fail with 400
+      const empty = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({ currentPassword: '', newPassword: '' });
+      expect(empty.status).toBe(400);
+
+      // Mismatched confirmPassword fails with 400
+      const mismatch = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({
+          currentPassword: oldPassword,
+          newPassword,
+          confirmPassword: 'Different!Password2027',
+        });
+      expect(mismatch.status).toBe(400);
+
+      // Attempt to pass another userId in body only changes authenticated User A
+      const successRes = await userA.agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', userA.csrfToken)
+        .send({
+          userId: userB.user.id,
+          currentPassword: oldPassword,
+          newPassword,
+          confirmPassword: newPassword,
+        });
+      expect(successRes.status).toBe(200);
+      expect(successRes.body.passwordHash).toBeUndefined();
+      expect(successRes.body.csrfToken).toBeTruthy();
+      expect(successRes.body.csrfToken).not.toBe(userA.csrfToken);
+
+      // Profile update still works with rotated session + new CSRF token
+      const profileRes = await userA.agent
+        .patch('/api/auth/profile')
+        .set('X-CSRF-Token', successRes.body.csrfToken)
+        .send({ name: 'Alice Updated' });
+      expect(profileRes.status).toBe(200);
+      expect(profileRes.body.user.name).toBe('Alice Updated');
+
+      // Device 2 session was invalidated
+      expect((await device2.get('/api/auth/me')).status).toBe(401);
+
+      // Old password no longer works for User A
+      const oldPwLogin = await request(app).post('/api/auth/login').send({
+        email: userA.user.email,
+        password: oldPassword,
+      });
+      expect(oldPwLogin.status).toBe(401);
+
+      // New password works for User A
+      const newPwLogin = await request(app).post('/api/auth/login').send({
+        email: userA.user.email,
+        password: newPassword,
+      });
+      expect(newPwLogin.status).toBe(200);
+
+      // User B's password was NOT altered by User A's body userId attempt
+      const bobLogin = await request(app).post('/api/auth/login').send({
+        email: userB.user.email,
+        password: oldPassword,
+      });
+      expect(bobLogin.status).toBe(200);
+
+      // Audit log recorded PASSWORD_CHANGED without storing plaintext passwords, chain intact
+      const pwLogs = await AuditLogModel.find({ action: 'PASSWORD_CHANGED' }).lean();
+      expect(pwLogs).toHaveLength(1);
+      expect(JSON.stringify(pwLogs[0].metadata)).not.toContain(oldPassword);
+      expect(JSON.stringify(pwLogs[0].metadata)).not.toContain(newPassword);
+
+      const verifyRes = await userA.agent.get('/api/audit/verify');
+      expect(verifyRes.status).toBe(200);
+      expect(verifyRes.body.verification.valid).toBe(true);
+    });
+
+    it('rate limits repeated change-password attempts (HTTP 429)', async () => {
+      const strictApp = createApp({ loginMaxAttempts: 2, apiMaxRequests: 1000 });
+      const agent = request.agent(strictApp);
+      const reg = await agent.post('/api/auth/register').send({
+        name: 'Rate Tester',
+        email: 'pwrate@trustvault.test',
+        password: 'Strong!Password2026',
+        confirmPassword: 'Strong!Password2026',
+      });
+      expect(reg.status).toBe(201);
+
+      for (let i = 0; i < 2; i += 1) {
+        const res = await agent
+          .patch('/api/auth/change-password')
+          .set('X-CSRF-Token', reg.body.csrfToken)
+          .send({
+            currentPassword: 'Wrong!Password2026',
+            newPassword: 'NewStrong!Password2027',
+          });
+        expect(res.status).toBe(401);
+      }
+
+      const limited = await agent
+        .patch('/api/auth/change-password')
+        .set('X-CSRF-Token', reg.body.csrfToken)
+        .send({
+          currentPassword: 'Wrong!Password2026',
+          newPassword: 'NewStrong!Password2027',
+        });
+      expect(limited.status).toBe(429);
+    });
   });
 });

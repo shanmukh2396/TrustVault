@@ -164,13 +164,13 @@ cd ..\backend
 npm test
 ```
 
-What `npm test` verifies (`backend/tests/security.test.ts` — 13 integration tests):
+What `npm test` verifies (`backend/tests/security.test.ts` — 17 integration tests):
 - **G1 — No Unauthorized Access**: Unauthenticated requests (`401`), cross-user metadata/view/download (`403`), IDOR `ObjectId` probing (`403`), and post-delete old URL access (`403`).
 - **G2 — Immediate Access Revocation**: Share -> verify access -> revoke -> verify subsequent `/view`, `/download`, metadata, and `/shared-with-me` immediately block access (`403`).
 - **G3 — Permission Enforcement**: `VIEW` permits `/view` (`200`) and rejects `/download` (`403`), then upgrading to `DOWNLOAD` permits `/download` (`200`).
 - **G4 — Owner Authorization**: Non-owners (even with `DOWNLOAD` share) cannot share, view share list, modify permissions, revoke another user's share, delete the document, or read owner audit logs (`403`).
 - **G5 — Audit Integrity**: Exact 1:1 audit events per action, Mongoose `updateOne`/`deleteOne` mutations blocked by append-only schema hooks, document deletion preserves audit history and hash chain, and simulated direct collection tampering causes `GET /api/audit/verify` to fail.
-- **Hardening Checks**: Expired sessions (`401`), missing/forged `X-CSRF-Token` (`403`), session fixation regeneration, spoofed MIME/extension/OOXML uploads (`400`), oversized files (`413`), NoSQL/regex injection resistance (`400`/`[]`), login rate limiting (`429`), concurrent revocation + download consistency with intact MongoDB transaction chain, and scoped `ADMIN` auditing.
+- **Hardening Checks**: Expired sessions (`401`), missing/forged `X-CSRF-Token` (`403`), session fixation regeneration, spoofed MIME/extension/OOXML uploads (`400`), oversized files (`413`), NoSQL/regex injection resistance (`400`/`[]`), login & change-password rate limiting (`429`), concurrent revocation + download consistency with intact MongoDB transaction chain, secure password change with session rotation/revocation, and scoped `ADMIN` auditing.
 
 ---
 
@@ -240,3 +240,28 @@ Deploy `backend/` (via [render.yaml](file:///c:/Users/shanm/Desktop/FSD%20Projec
 2. Set environment variable:
    - `VITE_API_BASE_URL=https://<your-backend-domain>/api`
 3. Deploy ([frontend/vercel.json](file:///c:/Users/shanm/Desktop/FSD%20Project/trust%20valut/frontend/vercel.json) handles SPA route rewrites).
+
+---
+
+## Change Password Feature & API Reference
+
+Users can update their account password directly from **Settings** (`/profile`):
+- **Frontend Validation & UX**:
+  - Current Password, New Password, and Confirm New Password fields with show/hide toggles (`Eye`/`EyeOff`).
+  - Enforces required fields, password strength (10+ characters, uppercase, lowercase, digit, special character), non-identical new password, confirmation match, duplicate-submit prevention, and automatic form clearing on success.
+- **API Endpoint**: `PATCH /api/auth/change-password`
+  - **Auth & Security**: Requires authenticated `tv_session` cookie (`requireAuth`), valid `X-CSRF-Token` (`requireCsrf`), and rate limiting (`createPasswordChangeRateLimiter`). User identity is derived exclusively from the verified server session.
+  - **Request Body**:
+    ```json
+    {
+      "currentPassword": "current-password",
+      "newPassword": "NewStrong!Password2027"
+    }
+    ```
+  - **Behavior**: Verifies `currentPassword` with Argon2id, hashes `newPassword` with Argon2id, updates only `passwordHash` in MongoDB, revokes all other active sessions for the user, rotates the current session & CSRF tokens, and records a `PASSWORD_CHANGED` audit entry inside a MongoDB transaction.
+  - **Responses**:
+    - `200`: `{ "message": "Password changed successfully.", "csrfToken": "...", "expiresAt": "..." }` (plus rotated `HttpOnly` `tv_session` and `tv_csrf` cookies)
+    - `400`: Validation error (weak password, missing fields, identical new password, or mismatched confirmation)
+    - `401`: Unauthenticated or incorrect current password
+    - `403`: Missing/invalid CSRF token
+    - `429`: Rate limit exceeded

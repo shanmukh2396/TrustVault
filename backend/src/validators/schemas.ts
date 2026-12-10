@@ -33,6 +33,24 @@ export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(100),
 });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required.').max(128),
+    newPassword: strongPasswordSchema,
+    confirmPassword: z.string().optional(),
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: 'New password must be different from your current password.',
+    path: ['newPassword'],
+  })
+  .refine(
+    (data) => data.confirmPassword === undefined || data.newPassword === data.confirmPassword,
+    {
+      message: 'Passwords do not match.',
+      path: ['confirmPassword'],
+    }
+  );
+
 export const uploadDocumentBodySchema = z.object({
   title: z.string().trim().min(1, 'Document title is required.').max(160),
   description: z.string().trim().max(1000).optional(),

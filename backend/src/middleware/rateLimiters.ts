@@ -36,3 +36,15 @@ export function createUserSearchRateLimiter() {
     },
   });
 }
+
+export function createPasswordChangeRateLimiter(maxAttempts = env.RATE_LIMIT_LOGIN_MAX) {
+  return rateLimit({
+    windowMs: env.RATE_LIMIT_WINDOW_MS,
+    max: maxAttempts,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      error: 'Too many password change attempts. Please try again later.',
+    },
+  });
+}

@@ -15,6 +15,7 @@ export type AuditAction =
   | 'ACCESS_REVOKED'
   | 'ACCESS_DENIED'
   | 'DOCUMENT_DELETED'
+  | 'PASSWORD_CHANGED'
   | 'ADMIN_ACTION';
 
 export interface User {
