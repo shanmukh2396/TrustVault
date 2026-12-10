@@ -1,4 +1,4 @@
-1st Prompt Used:
+**1st Prompt Used:**
 # MASTER PROMPT: BUILD TRUSTVAULT – SECURE DOCUMENT SHARING SYSTEM
 
 Act as a senior full-stack software engineer, cybersecurity architect, UI/UX designer, and application security tester.
@@ -869,10 +869,10 @@ At the end, provide the actual deployed URL, repository URL, test results, and a
 
 **Build TrustVault as a real, secure, end-to-end working application — not a demonstration prototype.**
 
-2nd Prompt Used:
+**2nd Prompt Used:**
 give me the execution steps in a readme file
 
-3rd Prompt Used:
+**3rd Prompt Used:**
 I want to migrate my existing TrustVault application from PostgreSQL and Prisma ORM to MongoDB using MongoDB Atlas and Mongoose.
 
 Important instructions:
@@ -913,7 +913,7 @@ Run the complete test suite and fix all failures before declaring the migration 
 
 Do not claim that the application is secure or deployed until the relevant tests and deployment have actually been verified.
 
-4th Prompt Used:
+**4th Prompt Used:**
 # TRUSTVAULT – ENVIRONMENT CONFIGURATION AND MONGODB INTEGRATION
 
 Act as an expert full-stack developer, backend architect, and application security engineer.
@@ -1188,11 +1188,11 @@ Do not deploy until local integration and security tests are successful.
 
 The objective is to make the existing TrustVault project fully functional using MongoDB Atlas without weakening any of the five mandatory security guarantees.
 
-5th Prompt Used:
+**5th Prompt Used:**
 mongodb+srv://trustvault_user:trust_vault@<cluster>.mongodb.net/?retryWrites=true&w=majority
 this i the new uri s change the mongo db uri and update the md files also
 
-6th Prompt Used:
+**6th Prompt Used:**
 git init
 git add README.md
 git commit -m "first commit"
@@ -1201,18 +1201,18 @@ git remote add origin https://github.com/shanmukh2396/TrustVault.git
 git push -u origin main
 add to the github and make sure the project ready for the deployment check the build errors
 
-7th Prompt Used:
+**7th Prompt Used:**
 the deployed urls are 
 rederurl: https://trustvault-i9k1.onrender.com
 vercel url:https://frontend-rho-lake-61.vercel.app/
 please fix the cors errors,jwt auth flow ,project need to work properly in the deployment and as well localhost and check the flow of authentication in the deployment and fix if any error occurs with out changing the remaining logic and add to the github
 
-8th Prompt Used:
+**8th Prompt Used:**
 Failed to load resource: the server responded with a status of 401 ()
 api/auth/register:1  Failed to load resource: the server responded with a status of 500 ()
 when trying to sign in or login it is showing this so fix it and push the changes to github
 
-9th Prompt Used:
+**9th Prompt Used:**
 Failed to load resource: the server responded with a status of 403 ()
 index-DgDOBUWf.js:238 Uncaught (in promise) AxiosError: Request failed with status code 403
     at Fp (index-DgDOBUWf.js:70:11378)
@@ -1224,7 +1224,7 @@ api/documents/upload:1  Failed to load resource: the server responded with a sta
 api/documents/upload:1  Failed to load resource: the server responded with a status of 403 ()
 solve this issue and push the changes to github
 
-10th Prompt Used:
+**10th Prompt Used:**
 # Auvault – Complete UI Redesign, Testing and GitHub Deployment
 
 Act as a senior full-stack developer, UI/UX designer, and GitHub workflow engineer.
@@ -1548,4 +1548,241 @@ Do not claim successful GitHub deployment without verifying the push result.
 
 The final application must look simple, elegant, responsive, professional, and consistent with the Auvault brand.
 
-11th prompt
+**11th prompt used:**
+Implement Change Password Feature in TrustVault – Secure Backend, Frontend, Testing, and GitHub Push
+
+**Project:** TrustVault – Secure Document Sharing System
+
+**Frontend:** https://frontend-rho-lake-61.vercel.app/
+
+**Backend:** https://trustvault-i9k1.onrender.com
+
+**GitHub:** https://github.com/shanmukh2396/TrustVault.git
+
+**Branch:** `main`
+
+### 1. Objective
+
+Implement a fully functional **Change Password** feature in the existing TrustVault application.
+
+Users must be able to securely change their current account password from the Profile or Account Settings page.
+
+This must be a complete frontend and backend implementation, not just a UI design.
+
+### 2. Frontend – Profile Page
+
+Add a professional **Change Password** section to the existing Profile or Account Settings page.
+
+Include these fields:
+
+- Current Password
+- New Password
+- Confirm New Password
+
+Requirements:
+
+- Add show/hide password functionality for all fields.
+- Add appropriate password visibility icons.
+- Provide a Change Password button.
+- Add a Cancel or Reset option.
+- Display clear validation messages.
+- Show a loading indicator while submitting.
+- Display a success message when the password is changed.
+- Display meaningful error messages when the operation fails.
+- Maintain the existing TrustVault design system, Fresh Teal color palette, and light/dark mode.
+- Make the layout responsive for desktop, tablet, and mobile.
+- Do not disturb the existing profile page layout or other features.
+
+### 3. Frontend Validation
+
+Implement the following validations:
+
+1. All three fields are required.
+2. Current password must be provided.
+3. New password must satisfy the application's password policy.
+4. Confirm password must match the new password.
+5. New password must not be identical to the current password.
+6. Prevent duplicate submissions while a request is processing.
+7. Clear sensitive password fields after a successful password change.
+
+Display validation messages near the corresponding fields.
+
+Use the existing password policy if one is already implemented. If not, introduce a reasonable minimum password length of 8 characters and appropriate strength requirements without breaking existing accounts.
+
+### 4. Backend – Change Password API
+
+Create a secure authenticated API endpoint following the existing backend architecture.
+
+Suggested endpoint:
+
+`PATCH /api/auth/change-password`
+
+Expected request body:
+
+```json
+{
+  "currentPassword": "current-password",
+  "newPassword": "new-password"
+}
+```
+
+Implementation requirements:
+
+- Require an authenticated user.
+- Identify the user from the verified authentication context, not from a user ID supplied by the frontend.
+- Retrieve the user's existing account from MongoDB using Mongoose.
+- Verify the current password using the existing password-hashing implementation.
+- Reject incorrect current passwords.
+- Hash the new password using the existing secure password-hashing mechanism.
+- Update the password in MongoDB.
+- Never store plain-text passwords.
+- Never return password hashes in API responses.
+- Validate all request fields on the backend.
+- Prevent users from changing another user's password.
+- Return appropriate HTTP status codes and safe error messages.
+
+Suggested responses:
+
+- `200` – Password changed successfully.
+- `400` – Invalid request or password validation failure.
+- `401` – Missing authentication or incorrect current password, following the existing API error conventions.
+- `500` – Unexpected server error, without exposing internal details.
+
+### 5. Authentication and Session Security
+
+Ensure that the password change operation follows the existing authentication strategy.
+
+If JWT authentication is used:
+
+- Consider invalidating existing sessions or tokens after a password change.
+- Implement token-version or session-revocation logic if supported by the current architecture.
+- Require fresh authentication where appropriate.
+
+If cookie-based sessions are used:
+
+- Invalidate other active sessions according to the existing session-management design.
+- Ensure the current session behaves correctly after the password change.
+
+Additional security requirements:
+
+- Do not log passwords or authentication secrets.
+- Do not expose sensitive user information.
+- Ensure the operation is protected against unauthorized access.
+- Consider rate limiting password-change attempts.
+- Ensure the old password stops working after a successful change.
+- Ensure the new password works for subsequent login attempts.
+
+Do not weaken existing authentication or authorization controls.
+
+### 6. MongoDB Integration
+
+Use the existing MongoDB Atlas and Mongoose implementation.
+
+- Update the existing user document safely.
+- Reuse the existing password hashing utilities.
+- Do not create unnecessary duplicate user models.
+- Do not store password history or additional sensitive information unless required by the existing architecture.
+- Ensure password updates do not accidentally overwrite unrelated user fields.
+
+If the project uses Mongoose middleware for password hashing, inspect its behavior carefully to avoid double-hashing the new password.
+
+### 7. Frontend and Backend Integration
+
+Connect the Profile page to the new API endpoint.
+
+Verify:
+
+- Correct API base URL configuration.
+- Authentication token or session is included in the request.
+- CORS configuration supports production and localhost.
+- Correct request and response handling.
+- Proper success and failure notifications.
+- Loading state and form reset behavior.
+
+The feature must work on both:
+
+- Localhost development.
+- Production deployment using Vercel and Render.
+
+Do not hardcode environment-specific URLs.
+
+### 8. Testing Requirements
+
+Test the following scenarios:
+
+**Successful password change**
+- Enter the correct current password.
+- Enter a valid new password.
+- Confirm the new password.
+- Verify the password updates successfully.
+
+**Invalid password scenarios**
+- Incorrect current password.
+- New password identical to current password.
+- Mismatched confirmation password.
+- Empty password fields.
+- New password below the required strength.
+- Missing authentication.
+
+**Security tests**
+- Attempt to change a password without authentication.
+- Attempt to change another user's password.
+- Verify the old password no longer works.
+- Verify the new password works.
+- Verify password hashes are never returned.
+- Verify existing sessions or tokens follow the intended invalidation policy.
+
+**Regression tests**
+- Registration still works.
+- Login still works.
+- Logout still works.
+- Profile information can still be updated.
+- Document upload, sharing, viewing, and downloading still work according to existing permissions.
+
+### 9. Documentation and Code Quality
+
+- Update README.md with the Change Password feature.
+- Document the API endpoint and its request/response behavior.
+- Add or update automated backend and frontend tests.
+- Follow the existing folder structure and naming conventions.
+- Remove unused code and unnecessary dependencies.
+- Ensure no secrets or `.env` files are committed.
+
+### 10. GitHub Commit and Push
+
+After implementation:
+
+1. Review all modified files.
+2. Run frontend and backend builds.
+3. Run automated tests.
+4. Verify there are no TypeScript, lint, or runtime errors.
+5. Check `git status`.
+6. Ensure no credentials, `.env` files, or generated build artifacts are staged.
+7. Commit the changes using:
+
+`feat: add secure change password functionality`
+
+8. Push the changes to:
+
+`https://github.com/shanmukh2396/TrustVault.git`
+
+9. Push to the existing `main` branch without overwriting remote history.
+10. Verify that the commit appears on GitHub.
+
+### 11. Final Expected Result
+
+The TrustVault application must have a fully functional Change Password feature in the Profile page.
+
+Users must be able to:
+- Enter their current password.
+- Set a new password.
+- Confirm the new password.
+- Change their password securely.
+- Receive clear success or error feedback.
+- Log in using their new password.
+
+All existing project features, UI design, authentication logic, and security protections must remain intact.
+
+**Final report:** Provide the files modified, API endpoint details, security measures implemented, test results, build results, deployment status, and GitHub commit hash.
+
+Do not claim that the feature is deployed or working in production unless it has actually been verified.
