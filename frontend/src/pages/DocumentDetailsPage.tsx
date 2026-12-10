@@ -116,16 +116,16 @@ export function DocumentDetailsPage() {
 
   return (
     <Layout
-      title={doc?.title || 'Secure Document Viewer'}
-      subtitle="Authenticated server-streamed preview — no public URLs or exposed storage paths"
+      title={doc?.title || 'Document Preview'}
+      subtitle="Authenticated server-streamed preview — no public document URLs"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           to={isOwner ? '/documents' : '/shared'}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-brand-primary"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to {isOwner ? 'My Documents' : 'Shared With Me'}
+          <span>Back to {isOwner ? 'My Documents' : 'Shared With Me'}</span>
         </Link>
 
         {doc && (
@@ -133,26 +133,26 @@ export function DocumentDetailsPage() {
             {canDownload && (
               <Button onClick={handleDownload}>
                 <Download className="h-4 w-4" />
-                Download Original
+                <span>Download Original</span>
               </Button>
             )}
             {isOwner && (
               <>
                 <Link to={`/documents/${doc.id}/sharing`}>
-                  <Button variant="violet">
+                  <Button variant="secondary">
                     <Share2 className="h-4 w-4" />
-                    Manage Sharing
+                    <span>Manage Sharing</span>
                   </Button>
                 </Link>
                 <Link to={`/audit?documentId=${doc.id}`}>
                   <Button variant="outline">
                     <Activity className="h-4 w-4" />
-                    Audit Trail
+                    <span>Activity Logs</span>
                   </Button>
                 </Link>
                 <Button variant="destructive" onClick={handleDelete}>
                   <Trash2 className="h-4 w-4" />
-                  Delete
+                  <span>Delete</span>
                 </Button>
               </>
             )}
@@ -171,8 +171,8 @@ export function DocumentDetailsPage() {
 
       {loading ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-slate-500">
-            Verifying authorization and streaming document securely...
+          <CardContent className="py-12 text-center text-sm text-ink-secondary">
+            Verifying authorization and loading preview...
           </CardContent>
         </Card>
       ) : (
@@ -180,36 +180,38 @@ export function DocumentDetailsPage() {
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Secure Viewer */}
             <Card className="lg:col-span-2">
-              <CardHeader className="border-b border-slate-100 pb-4">
+              <CardHeader className="border-b border-line pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Eye className="h-5 w-5 text-blue-600" />
-                    <CardTitle>Authenticated Preview</CardTitle>
+                    <Eye className="h-4 w-4 text-brand-primary" />
+                    <CardTitle>Document Preview</CardTitle>
                   </div>
-                  <Badge variant={doc.accessLevel === 'VIEW' ? 'default' : 'violet'}>
+                  <Badge variant={doc.accessLevel === 'VIEW' ? 'default' : 'teal'}>
                     Permission: {doc.accessLevel}
                   </Badge>
                 </div>
                 {doc.accessLevel === 'VIEW' && (
                   <CardDescription className="mt-2 flex items-center gap-1.5 text-amber-700">
                     <Lock className="h-3.5 w-3.5" />
-                    VIEW-only access: Download controls are disabled and direct download API requests
-                    return HTTP 403.
+                    <span>
+                      VIEW-only access: Download controls are disabled and direct download requests
+                      are blocked by the server.
+                    </span>
                   </CardDescription>
                 )}
               </CardHeader>
 
               <CardContent className="pt-5">
                 {previewLoading ? (
-                  <p className="py-12 text-center text-sm text-slate-500">Loading preview...</p>
+                  <p className="py-12 text-center text-sm text-ink-secondary">Loading preview...</p>
                 ) : doc.mimeType.includes('pdf') && previewUrl ? (
                   <iframe
                     title={doc.title}
                     src={`${previewUrl}#toolbar=0`}
-                    className="h-[640px] w-full rounded-lg border border-slate-200 bg-slate-50"
+                    className="h-[640px] w-full rounded-lg border border-line bg-canvas"
                   />
                 ) : doc.mimeType.startsWith('image/') && previewUrl ? (
-                  <div className="flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <div className="flex justify-center rounded-lg border border-line bg-canvas p-4">
                     <img
                       src={previewUrl}
                       alt={doc.title}
@@ -217,27 +219,27 @@ export function DocumentDetailsPage() {
                     />
                   </div>
                 ) : textContent !== null ? (
-                  <pre className="max-h-[600px] overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100">
+                  <pre className="max-h-[600px] overflow-auto rounded-lg border border-line bg-canvas p-4 font-mono text-xs leading-relaxed text-ink-primary">
                     {textContent}
                   </pre>
                 ) : (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center">
-                    <FileText className="mx-auto h-10 w-10 text-slate-400" />
-                    <p className="mt-3 text-sm font-semibold text-slate-800">
+                  <div className="rounded-xl border border-line bg-canvas p-10 text-center">
+                    <FileText className="mx-auto h-10 w-10 text-ink-secondary/60" />
+                    <p className="mt-3 text-sm font-semibold text-ink-primary">
                       {getFileTypeLabel(doc.mimeType, doc.originalFilename)} Document Verified
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Binary Office formats ({getFileTypeLabel(doc.mimeType, doc.originalFilename)})
-                      cannot be rendered natively in-browser without third-party external converters.
+                      cannot be rendered inline without external converters.
                     </p>
                     {canDownload ? (
                       <Button className="mt-4" onClick={handleDownload}>
                         <Download className="h-4 w-4" />
-                        Download Original File
+                        <span>Download Original File</span>
                       </Button>
                     ) : (
                       <p className="mt-3 text-xs font-medium text-amber-700">
-                        Your current VIEW permission does not permit file download.
+                        Your current VIEW permission does not permit downloading this file.
                       </p>
                     )}
                   </div>
@@ -248,50 +250,56 @@ export function DocumentDetailsPage() {
             {/* Metadata Card */}
             <Card className="h-fit">
               <CardHeader>
-                <CardTitle>Document Metadata</CardTitle>
-                <CardDescription>Server-verified cryptographic details</CardDescription>
+                <CardTitle>Document Details</CardTitle>
+                <CardDescription>Server-verified file metadata</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
                 {doc.description && (
                   <div>
-                    <div className="text-xs font-medium uppercase text-slate-400">Description</div>
-                    <p className="mt-1 text-slate-700">{doc.description}</p>
+                    <div className="text-xs font-medium uppercase text-ink-secondary">
+                      Description
+                    </div>
+                    <p className="mt-1 text-ink-primary">{doc.description}</p>
                   </div>
                 )}
                 <div>
-                  <div className="text-xs font-medium uppercase text-slate-400">
+                  <div className="text-xs font-medium uppercase text-ink-secondary">
                     Original Filename
                   </div>
-                  <p className="mt-1 break-all font-medium text-slate-800">{doc.originalFilename}</p>
+                  <p className="mt-1 break-all font-medium text-ink-primary">
+                    {doc.originalFilename}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <div className="text-xs font-medium uppercase text-slate-400">Format</div>
-                    <p className="mt-1 font-medium text-slate-800">
+                    <div className="text-xs font-medium uppercase text-ink-secondary">Format</div>
+                    <p className="mt-1 font-medium text-ink-primary">
                       {getFileTypeLabel(doc.mimeType, doc.originalFilename)}
                     </p>
                   </div>
                   <div>
-                    <div className="text-xs font-medium uppercase text-slate-400">Size</div>
-                    <p className="mt-1 font-medium text-slate-800">{formatBytes(doc.fileSize)}</p>
+                    <div className="text-xs font-medium uppercase text-ink-secondary">Size</div>
+                    <p className="mt-1 font-medium text-ink-primary">
+                      {formatBytes(doc.fileSize)}
+                    </p>
                   </div>
                 </div>
                 {doc.owner && (
                   <div>
-                    <div className="text-xs font-medium uppercase text-slate-400">Owner</div>
-                    <p className="mt-1 font-medium text-slate-800">{doc.owner.name}</p>
-                    <p className="text-xs text-slate-500">{doc.owner.email}</p>
+                    <div className="text-xs font-medium uppercase text-ink-secondary">Owner</div>
+                    <p className="mt-1 font-medium text-ink-primary">{doc.owner.name}</p>
+                    <p className="text-xs text-ink-secondary">{doc.owner.email}</p>
                   </div>
                 )}
                 <div>
-                  <div className="text-xs font-medium uppercase text-slate-400">Uploaded</div>
-                  <p className="mt-1 text-slate-700">{formatDateTime(doc.createdAt)}</p>
+                  <div className="text-xs font-medium uppercase text-ink-secondary">Uploaded</div>
+                  <p className="mt-1 text-ink-primary">{formatDateTime(doc.createdAt)}</p>
                 </div>
                 <div>
-                  <div className="text-xs font-medium uppercase text-slate-400">
+                  <div className="text-xs font-medium uppercase text-ink-secondary">
                     SHA-256 Checksum
                   </div>
-                  <p className="mt-1 break-all rounded bg-slate-100 p-2 font-mono text-[11px] text-slate-700">
+                  <p className="mt-1 break-all rounded-lg border border-line bg-canvas p-2.5 font-mono text-[11px] text-ink-secondary">
                     {doc.checksum}
                   </p>
                 </div>

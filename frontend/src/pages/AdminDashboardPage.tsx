@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
   CheckCircle2,
-  FileLock2,
+  FileText,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -63,8 +63,8 @@ export function AdminDashboardPage() {
 
   return (
     <Layout
-      title="Admin Security Console"
-      subtitle="Explicitly scoped administrative oversight — all admin actions are audited; impersonation is disabled"
+      title="Admin Console"
+      subtitle="Scoped administrative oversight — all admin actions are audited; impersonation is disabled"
     >
       {error && (
         <Alert variant="danger" className="mb-6">
@@ -76,28 +76,28 @@ export function AdminDashboardPage() {
         <div
           className={`mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 ${
             verification.valid
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-              : 'border-rose-300 bg-rose-50 text-rose-950'
+              ? 'border-green-200 bg-green-50 text-green-950'
+              : 'border-red-200 bg-red-50 text-red-950'
           }`}
         >
           <div className="flex items-center gap-3">
             {verification.valid ? (
-              <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+              <CheckCircle2 className="h-5 w-5 text-status-success" />
             ) : (
-              <ShieldAlert className="h-6 w-6 text-rose-600" />
+              <ShieldAlert className="h-5 w-5 text-status-error" />
             )}
             <div>
-              <div className="text-sm font-bold">
+              <div className="text-sm font-semibold">
                 {verification.valid
                   ? `Global Audit Chain Verified (${verification.verifiedRecords}/${verification.totalRecords})`
                   : `TAMPER DETECTED at seq #${verification.brokenAtSeq}`}
               </div>
-              <div className="text-xs opacity-90">{verification.checkpointNote}</div>
+              <div className="text-xs opacity-85">{verification.checkpointNote}</div>
             </div>
           </div>
           <Button size="sm" variant="outline" onClick={verifyOnly}>
             <ShieldCheck className="h-4 w-4" />
-            Verify Chain
+            <span>Verify Chain</span>
           </Button>
         </div>
       )}
@@ -107,54 +107,56 @@ export function AdminDashboardPage() {
         <Card>
           <CardContent className="flex items-center justify-between p-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">Registered Users</p>
-              <p className="mt-1 text-2xl font-bold">{users.length}</p>
+              <p className="text-xs font-medium text-ink-secondary">Registered Users</p>
+              <p className="mt-1 text-2xl font-bold text-ink-primary">{users.length}</p>
             </div>
-            <Users className="h-6 w-6 text-blue-600" />
+            <Users className="h-5 w-5 text-brand-primary" />
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center justify-between p-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">Vault Documents</p>
-              <p className="mt-1 text-2xl font-bold">{documents.length}</p>
+              <p className="text-xs font-medium text-ink-secondary">Stored Documents</p>
+              <p className="mt-1 text-2xl font-bold text-ink-primary">{documents.length}</p>
             </div>
-            <FileLock2 className="h-6 w-6 text-violet-600" />
+            <FileText className="h-5 w-5 text-brand-primary" />
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center justify-between p-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">Audit Records</p>
-              <p className="mt-1 text-2xl font-bold">{verification?.totalRecords ?? auditLogs.length}</p>
+              <p className="text-xs font-medium text-ink-secondary">Audit Records</p>
+              <p className="mt-1 text-2xl font-bold text-ink-primary">
+                {verification?.totalRecords ?? auditLogs.length}
+              </p>
             </div>
-            <Activity className="h-6 w-6 text-sky-600" />
+            <Activity className="h-5 w-5 text-brand-primary" />
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center justify-between p-5">
             <div>
-              <p className="text-xs font-medium text-slate-500">Denied Access Attempts</p>
-              <p className="mt-1 text-2xl font-bold text-rose-600">{deniedCount}</p>
+              <p className="text-xs font-medium text-ink-secondary">Denied Attempts</p>
+              <p className="mt-1 text-2xl font-bold text-status-error">{deniedCount}</p>
             </div>
-            <ShieldAlert className="h-6 w-6 text-rose-600" />
+            <ShieldAlert className="h-5 w-5 text-status-error" />
           </CardContent>
         </Card>
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <Button
           variant={activeTab === 'audit' ? 'default' : 'outline'}
           onClick={() => setActiveTab('audit')}
         >
-          Security Audit Events
+          Activity Events
         </Button>
         <Button
           variant={activeTab === 'documents' ? 'default' : 'outline'}
           onClick={() => setActiveTab('documents')}
         >
-          Documents & Sharing Activity
+          Documents & Sharing
         </Button>
         <Button
           variant={activeTab === 'users' ? 'default' : 'outline'}
@@ -166,7 +168,7 @@ export function AdminDashboardPage() {
 
       {loading ? (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-slate-500">
+          <CardContent className="py-10 text-center text-sm text-ink-secondary">
             Loading administrative console...
           </CardContent>
         </Card>
@@ -178,7 +180,7 @@ export function AdminDashboardPage() {
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                 <tr>
                   <th className="py-2.5 pr-3">Name</th>
                   <th className="py-2.5 pr-3">Email</th>
@@ -188,17 +190,19 @@ export function AdminDashboardPage() {
                   <th className="py-2.5">Joined</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td className="py-3 pr-3 font-medium text-slate-900">{u.name}</td>
-                    <td className="py-3 pr-3 text-slate-600">{u.email}</td>
+                    <td className="py-3 pr-3 font-medium text-ink-primary">{u.name}</td>
+                    <td className="py-3 pr-3 text-ink-secondary">{u.email}</td>
                     <td className="py-3 pr-3">
-                      <Badge variant={u.role === 'ADMIN' ? 'violet' : 'default'}>{u.role}</Badge>
+                      <Badge variant={u.role === 'ADMIN' ? 'teal' : 'default'}>{u.role}</Badge>
                     </td>
                     <td className="py-3 pr-3">{u.counts.ownedDocuments}</td>
                     <td className="py-3 pr-3">{u.counts.grantedShares}</td>
-                    <td className="py-3 text-xs text-slate-500">{formatDateTime(u.createdAt)}</td>
+                    <td className="py-3 text-xs text-ink-secondary">
+                      {formatDateTime(u.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -213,7 +217,7 @@ export function AdminDashboardPage() {
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                 <tr>
                   <th className="py-2.5 pr-3">Title</th>
                   <th className="py-2.5 pr-3">Owner</th>
@@ -222,15 +226,15 @@ export function AdminDashboardPage() {
                   <th className="py-2.5">Uploaded</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {documents.map((d) => (
                   <tr key={d.id}>
                     <td className="py-3 pr-3">
-                      <div className="font-medium text-slate-900">{d.title}</div>
-                      <div className="text-xs text-slate-500">{d.originalFilename}</div>
+                      <div className="font-medium text-ink-primary">{d.title}</div>
+                      <div className="text-xs text-ink-secondary">{d.originalFilename}</div>
                     </td>
-                    <td className="py-3 pr-3 text-xs text-slate-700">{d.owner.email}</td>
-                    <td className="py-3 pr-3 text-xs">
+                    <td className="py-3 pr-3 text-xs text-ink-secondary">{d.owner.email}</td>
+                    <td className="py-3 pr-3 text-xs text-ink-secondary">
                       {getFileTypeLabel(d.mimeType, d.originalFilename)} · {formatBytes(d.fileSize)}
                     </td>
                     <td className="py-3 pr-3">
@@ -239,7 +243,7 @@ export function AdminDashboardPage() {
                       ) : (
                         <div className="flex flex-wrap gap-1">
                           {d.shares.map((s) => (
-                            <Badge key={s.id} variant={s.active ? 'violet' : 'danger'}>
+                            <Badge key={s.id} variant={s.active ? 'default' : 'danger'}>
                               {s.recipient.email} ({s.permission}
                               {s.active ? '' : ' - REVOKED'})
                             </Badge>
@@ -247,7 +251,9 @@ export function AdminDashboardPage() {
                         </div>
                       )}
                     </td>
-                    <td className="py-3 text-xs text-slate-500">{formatDateTime(d.createdAt)}</td>
+                    <td className="py-3 text-xs text-ink-secondary">
+                      {formatDateTime(d.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -264,7 +270,7 @@ export function AdminDashboardPage() {
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                 <tr>
                   <th className="py-2.5 pr-3">Seq</th>
                   <th className="py-2.5 pr-3">Action</th>
@@ -273,10 +279,10 @@ export function AdminDashboardPage() {
                   <th className="py-2.5">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {auditLogs.map((log) => (
                   <tr key={log.id}>
-                    <td className="py-3 pr-3 font-mono text-xs text-slate-500">#{log.seq}</td>
+                    <td className="py-3 pr-3 font-mono text-xs text-ink-secondary">#{log.seq}</td>
                     <td className="py-3 pr-3">
                       <Badge
                         variant={
@@ -285,20 +291,22 @@ export function AdminDashboardPage() {
                           log.action === 'ACCESS_REVOKED'
                             ? 'danger'
                             : log.action === 'ADMIN_ACTION'
-                              ? 'violet'
-                              : 'default'
+                              ? 'default'
+                              : 'neutral'
                         }
                       >
                         {log.action}
                       </Badge>
                     </td>
-                    <td className="py-3 pr-3 text-xs text-slate-700">
+                    <td className="py-3 pr-3 text-xs text-ink-secondary">
                       {log.actor?.email || 'Anonymous'}
                     </td>
-                    <td className="py-3 pr-3 text-xs text-slate-700">
+                    <td className="py-3 pr-3 text-xs text-ink-primary">
                       {log.document?.title || '—'}
                     </td>
-                    <td className="py-3 text-xs text-slate-500">{formatDateTime(log.timestamp)}</td>
+                    <td className="py-3 text-xs text-ink-secondary">
+                      {formatDateTime(log.timestamp)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

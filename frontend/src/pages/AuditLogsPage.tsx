@@ -68,7 +68,7 @@ export function AuditLogsPage() {
       const res = await api.get<{ logs: AuditLogEntry[] }>('/audit/my-documents', { params });
       setLogs(res.data.logs);
     } catch (err) {
-      setError(extractErrorMessage(err, 'Failed to load audit logs.'));
+      setError(extractErrorMessage(err, 'Failed to load activity logs.'));
     } finally {
       setLoading(false);
     }
@@ -100,31 +100,31 @@ export function AuditLogsPage() {
 
   return (
     <Layout
-      title="Tamper-Evident Audit Logs"
-      subtitle="Append-only SHA-256 hash-chained security events for your documents"
+      title="Activity Logs"
+      subtitle="Append-only SHA-256 hash-chained audit records for your documents"
     >
       {/* Integrity Banner */}
       {verification && (
         <div
-          className={`mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 shadow-sm ${
+          className={`mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4 ${
             verification.valid
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-              : 'border-rose-300 bg-rose-50 text-rose-950'
+              ? 'border-green-200 bg-green-50 text-green-950'
+              : 'border-red-200 bg-red-50 text-red-950'
           }`}
         >
           <div className="flex items-start gap-3">
             {verification.valid ? (
-              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-status-success" />
             ) : (
-              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-rose-600" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-status-error" />
             )}
             <div>
-              <h3 className="text-sm font-bold">
+              <h3 className="text-sm font-semibold">
                 {verification.valid
                   ? `Hash Chain Integrity Verified (${verification.verifiedRecords}/${verification.totalRecords} records intact)`
                   : `INTEGRITY VIOLATION DETECTED at seq #${verification.brokenAtSeq}`}
               </h3>
-              <p className="mt-0.5 text-xs opacity-90">
+              <p className="mt-0.5 text-xs opacity-85">
                 {verification.valid
                   ? `Latest hash: ${verification.latestHash.slice(0, 24)}... · ${verification.checkpointNote}`
                   : verification.reason}
@@ -139,7 +139,7 @@ export function AuditLogsPage() {
             disabled={verifying}
           >
             <ShieldCheck className="h-4 w-4" />
-            {verifying ? 'Verifying...' : 'Re-Verify Chain'}
+            <span>{verifying ? 'Verifying...' : 'Re-Verify Chain'}</span>
           </Button>
         </div>
       )}
@@ -154,13 +154,13 @@ export function AuditLogsPage() {
       <Card className="mb-6">
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Filter className="h-4 w-4 text-blue-600" />
-            Filter Audit Trail
+            <Filter className="h-4 w-4 text-brand-primary" />
+            <span>Filter Activity</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-secondary" />
             <Input
               placeholder="Search actor, doc, metadata..."
               value={search}
@@ -171,7 +171,7 @@ export function AuditLogsPage() {
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            className="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink-primary"
           >
             <option value="">All Actions</option>
             {AUDIT_ACTIONS.map((act) => (
@@ -183,7 +183,7 @@ export function AuditLogsPage() {
           <select
             value={docFilter}
             onChange={(e) => setDocFilter(e.target.value)}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            className="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink-primary"
           >
             <option value="">All Owned Documents</option>
             {ownedDocs.map((d) => (
@@ -211,39 +211,41 @@ export function AuditLogsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-blue-600" />
-            Immutable Audit Events
+            <Activity className="h-4 w-4 text-brand-primary" />
+            <span>Immutable Activity Events</span>
           </CardTitle>
           <CardDescription>
-            Audit logs are strictly append-only. Entries cannot be modified or deleted.
+            Activity logs are strictly append-only. Entries cannot be modified or deleted.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="py-8 text-center text-sm text-slate-500">Loading audit events...</p>
+            <p className="py-10 text-center text-sm text-ink-secondary">
+              Loading activity events...
+            </p>
           ) : logs.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">
-              No matching audit records found.
+            <p className="py-10 text-center text-sm text-ink-secondary">
+              No matching activity records found.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                   <tr>
                     <th className="py-3 pr-3">Seq</th>
                     <th className="py-3 pr-3">Action</th>
                     <th className="py-3 pr-3">Actor</th>
                     <th className="py-3 pr-3">Document</th>
                     <th className="py-3 pr-3">Target User</th>
-                    <th className="py-3 pr-3">Timestamp (UTC/Local)</th>
-                    <th className="py-3 pr-3">Chain Status</th>
+                    <th className="py-3 pr-3">Timestamp</th>
+                    <th className="py-3 pr-3">Chain</th>
                     <th className="py-3 text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50">
-                      <td className="py-3 pr-3 font-mono text-xs text-slate-500">#{log.seq}</td>
+                    <tr key={log.id} className="transition-colors hover:bg-canvas/70">
+                      <td className="py-3 pr-3 font-mono text-xs text-ink-secondary">#{log.seq}</td>
                       <td className="py-3 pr-3">
                         <Badge
                           variant={
@@ -251,26 +253,26 @@ export function AuditLogsPage() {
                               ? 'danger'
                               : log.action === 'DOCUMENT_SHARED' ||
                                   log.action === 'PERMISSION_CHANGED'
-                                ? 'violet'
-                                : 'default'
+                                ? 'default'
+                                : 'neutral'
                           }
                         >
                           {log.action}
                         </Badge>
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="font-medium text-slate-900">
+                        <div className="font-medium text-ink-primary">
                           {log.actor?.name || 'Unknown'}
                         </div>
-                        <div className="text-xs text-slate-500">{log.actor?.email || '—'}</div>
+                        <div className="text-xs text-ink-secondary">{log.actor?.email || '—'}</div>
                       </td>
-                      <td className="py-3 pr-3 text-slate-700">
+                      <td className="py-3 pr-3 text-ink-primary">
                         {log.document?.title || '—'}
                       </td>
-                      <td className="py-3 pr-3 text-slate-700">
+                      <td className="py-3 pr-3 text-ink-secondary">
                         {log.targetUser?.email || '—'}
                       </td>
-                      <td className="py-3 pr-3 text-xs text-slate-600">
+                      <td className="py-3 pr-3 text-xs text-ink-secondary">
                         {formatDateTime(log.timestamp)}
                       </td>
                       <td className="py-3 pr-3">
@@ -287,7 +289,7 @@ export function AuditLogsPage() {
                           onClick={() => setSelectedLog(log)}
                         >
                           <Eye className="h-3.5 w-3.5" />
-                          Inspect
+                          <span>Inspect</span>
                         </Button>
                       </td>
                     </tr>
@@ -301,52 +303,55 @@ export function AuditLogsPage() {
 
       {/* Event Details Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-primary/50 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-xl border border-line bg-surface p-6 shadow-lg">
+            <div className="flex items-center justify-between border-b border-line pb-3">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Audit Event #{selectedLog.seq}
+                <h3 className="text-lg font-bold text-ink-primary">
+                  Activity Event #{selectedLog.seq}
                 </h3>
-                <p className="text-xs text-slate-500">{selectedLog.id}</p>
+                <p className="text-xs text-ink-secondary">{selectedLog.id}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedLog(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-lg p-1 text-ink-secondary hover:bg-canvas hover:text-ink-primary"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="mt-4 space-y-3 text-sm">
               <div>
-                <span className="text-xs font-semibold uppercase text-slate-400">Action:</span>{' '}
+                <span className="text-xs font-semibold uppercase text-ink-secondary">Action:</span>{' '}
                 <Badge>{selectedLog.action}</Badge>
               </div>
               <div>
-                <span className="text-xs font-semibold uppercase text-slate-400">
+                <span className="text-xs font-semibold uppercase text-ink-secondary">
                   Timestamp (UTC):
                 </span>{' '}
-                <span className="font-mono text-xs">{selectedLog.timestamp}</span>
+                <span className="font-mono text-xs text-ink-primary">{selectedLog.timestamp}</span>
               </div>
               <div>
-                <span className="text-xs font-semibold uppercase text-slate-400">
+                <span className="text-xs font-semibold uppercase text-ink-secondary">
                   Previous Hash:
                 </span>
-                <div className="mt-1 break-all rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">
+                <div className="mt-1 break-all rounded-lg border border-line bg-canvas p-2.5 font-mono text-xs text-ink-secondary">
                   {selectedLog.previousHash}
                 </div>
               </div>
               <div>
-                <span className="text-xs font-semibold uppercase text-slate-400">
+                <span className="text-xs font-semibold uppercase text-ink-secondary">
                   Current Hash:
                 </span>
-                <div className="mt-1 break-all rounded bg-slate-100 p-2 font-mono text-xs text-slate-700">
+                <div className="mt-1 break-all rounded-lg border border-line bg-canvas p-2.5 font-mono text-xs text-ink-secondary">
                   {selectedLog.currentHash}
                 </div>
               </div>
               <div>
-                <span className="text-xs font-semibold uppercase text-slate-400">Metadata:</span>
-                <pre className="mt-1 overflow-auto rounded-lg bg-slate-950 p-3 font-mono text-xs text-slate-100">
+                <span className="text-xs font-semibold uppercase text-ink-secondary">
+                  Metadata:
+                </span>
+                <pre className="mt-1 overflow-auto rounded-lg border border-line bg-canvas p-3 font-mono text-xs text-ink-primary">
                   {JSON.stringify(selectedLog.metadata, null, 2)}
                 </pre>
               </div>

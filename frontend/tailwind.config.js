@@ -4,11 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: {
-          950: '#050b18',
-          900: '#0a1328',
-          800: '#101d3b',
-          700: '#182b54',
+        brand: {
+          primary: 'var(--au-teal-primary)',
+          hover: 'var(--au-teal-hover)',
+          secondary: 'var(--au-teal-secondary)',
+          light: 'var(--au-teal-light)',
+        },
+        canvas: 'var(--au-bg)',
+        surface: 'var(--au-surface)',
+        ink: {
+          primary: 'var(--au-text-primary)',
+          secondary: 'var(--au-text-secondary)',
+        },
+        line: 'var(--au-border)',
+        status: {
+          success: 'var(--au-success)',
+          error: 'var(--au-error)',
         },
       },
       fontFamily: {

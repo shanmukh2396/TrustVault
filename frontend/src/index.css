@@ -2,8 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --au-teal-primary: #0f766e;
+  --au-teal-hover: #0d665f;
+  --au-teal-secondary: #14b8a6;
+  --au-teal-light: #ccfbf1;
+  --au-bg: #f8fafc;
+  --au-surface: #ffffff;
+  --au-text-primary: #0f172a;
+  --au-text-secondary: #64748b;
+  --au-border: #e2e8f0;
+  --au-success: #16a34a;
+  --au-error: #dc2626;
+}
+
 @layer base {
+  html,
   body {
+    background-color: var(--au-bg);
+    color: var(--au-text-primary);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 }

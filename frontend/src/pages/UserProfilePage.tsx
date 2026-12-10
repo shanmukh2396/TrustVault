@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, UserCircle } from 'lucide-react';
+import { Settings, ShieldCheck } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,7 @@ export function UserProfilePage() {
     try {
       await api.patch('/auth/profile', { name });
       await refreshSession();
-      setSuccess('Profile updated successfully.');
+      setSuccess('Settings updated successfully.');
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to update profile.'));
     } finally {
@@ -35,18 +35,18 @@ export function UserProfilePage() {
 
   return (
     <Layout
-      title="User Profile & Session Security"
-      subtitle="Manage your TrustVault identity and inspect your active server session"
+      title="Settings"
+      subtitle="Manage your Auvault account details and inspect your active session"
     >
       <div className="mx-auto max-w-2xl space-y-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserCircle className="h-5 w-5 text-blue-600" />
-              Account Details
+              <Settings className="h-4 w-4 text-brand-primary" />
+              <span>Account Settings</span>
             </CardTitle>
             <CardDescription>
-              Email and authorization role are strictly governed by the backend database.
+              Email and authorization role are strictly governed by the server.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -63,20 +63,20 @@ export function UserProfilePage() {
 
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">Full Name</label>
+                <label className="mb-1.5 block text-sm font-medium text-ink-primary">
+                  Full Name
+                </label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label className="mb-1.5 block text-sm font-medium text-ink-primary">
                   Email Address
                 </label>
                 <Input value={user?.email || ''} disabled />
               </div>
               <div className="flex items-center gap-3 pt-1">
-                <span className="text-sm font-medium text-slate-700">Role:</span>
-                <Badge variant={user?.role === 'ADMIN' ? 'violet' : 'default'}>
-                  {user?.role}
-                </Badge>
+                <span className="text-sm font-medium text-ink-primary">Role:</span>
+                <Badge variant={user?.role === 'ADMIN' ? 'teal' : 'default'}>{user?.role}</Badge>
               </div>
               <Button type="submit" disabled={saving}>
                 {saving ? 'Saving...' : 'Save Changes'}
@@ -88,22 +88,22 @@ export function UserProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-emerald-600" />
-              Active Security Session
+              <ShieldCheck className="h-4 w-4 text-status-success" />
+              <span>Active Session</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm text-slate-700">
+          <CardContent className="space-y-2 text-sm text-ink-primary">
             <div>
-              <span className="font-medium">Member Since:</span>{' '}
+              <span className="font-medium text-ink-secondary">Member Since:</span>{' '}
               {user?.createdAt ? formatDateTime(user.createdAt) : '—'}
             </div>
             <div>
-              <span className="font-medium">Session Expires:</span>{' '}
+              <span className="font-medium text-ink-secondary">Session Expires:</span>{' '}
               {expiresAt ? formatDateTime(expiresAt) : '—'}
             </div>
-            <p className="pt-2 text-xs text-slate-500">
+            <p className="pt-2 text-xs text-ink-secondary">
               Your session uses an HTTP-only cookie with SHA-256 server-side token hashing and
-              synchronizer CSRF protection.
+              CSRF protection on state-changing requests.
             </p>
           </CardContent>
         </Card>

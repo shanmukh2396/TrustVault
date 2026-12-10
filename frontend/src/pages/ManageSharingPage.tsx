@@ -5,7 +5,7 @@ import {
   ArrowLeft,
   Search,
   Share2,
-  ShieldBan,
+  ShieldOff,
   UserPlus,
 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
@@ -152,17 +152,17 @@ export function ManageSharingPage() {
 
   return (
     <Layout
-      title="Manage Sharing & Permissions"
+      title="Manage Sharing"
       subtitle="Grant View or Download permissions and revoke access immediately"
     >
       {id && (
         <div className="mb-4">
           <Link
             to={`/documents/${id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-brand-primary"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Document Viewer
+            <span>Back to Document Preview</span>
           </Link>
         </div>
       )}
@@ -180,8 +180,12 @@ export function ManageSharingPage() {
 
       {!loading && ownedDocs.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center">
-            <p className="text-sm text-slate-600">
+          <CardContent className="py-12 text-center">
+            <Share2 className="mx-auto h-10 w-10 text-ink-secondary/50" />
+            <p className="mt-3 text-sm font-medium text-ink-primary">
+              No documents available to share
+            </p>
+            <p className="mt-1 text-xs text-ink-secondary">
               Upload a document first before configuring sharing permissions.
             </p>
             <Link to="/upload" className="mt-4 inline-block">
@@ -195,8 +199,8 @@ export function ManageSharingPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Share2 className="h-5 w-5 text-violet-600" />
-                Target Document
+                <Share2 className="h-4 w-4 text-brand-primary" />
+                <span>Target Document</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-center gap-4">
@@ -207,7 +211,7 @@ export function ManageSharingPage() {
                   setSelectedDocId(nextId);
                   if (id) navigate(`/documents/${nextId}/sharing`);
                 }}
-                className="h-10 min-w-[260px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="h-10 min-w-[260px] flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink-primary focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-secondary"
               >
                 {ownedDocs.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -217,7 +221,7 @@ export function ManageSharingPage() {
               </select>
               {selectedDoc && (
                 <Link to={`/documents/${selectedDoc.id}`}>
-                  <Button variant="outline">Open Viewer</Button>
+                  <Button variant="outline">Open Preview</Button>
                 </Link>
               )}
             </CardContent>
@@ -228,21 +232,21 @@ export function ManageSharingPage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <UserPlus className="h-5 w-5 text-blue-600" />
-                  Grant Access
+                  <UserPlus className="h-4 w-4 text-brand-primary" />
+                  <span>Grant Access</span>
                 </CardTitle>
                 <CardDescription>
-                  Search registered users by email and assign least-privilege access.
+                  Search registered users by email and assign permissions.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleGrant} className="space-y-4">
                   <div className="relative">
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink-primary">
                       Recipient Email
                     </label>
                     <div className="relative">
-                      <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                      <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-secondary" />
                       <Input
                         value={selectedEmail || emailQuery}
                         onChange={(e) => {
@@ -254,7 +258,7 @@ export function ManageSharingPage() {
                       />
                     </div>
                     {searchHits.length > 0 && !selectedEmail && (
-                      <div className="mt-1 max-h-44 overflow-auto rounded-lg border border-slate-200 bg-white shadow-md">
+                      <div className="mt-1 max-h-44 overflow-auto rounded-lg border border-line bg-surface shadow-md">
                         {searchHits.map((hit) => (
                           <button
                             key={hit.id}
@@ -264,10 +268,10 @@ export function ManageSharingPage() {
                               setEmailQuery(hit.email);
                               setSearchHits([]);
                             }}
-                            className="flex w-full flex-col px-3 py-2 text-left text-sm hover:bg-blue-50"
+                            className="flex w-full flex-col px-3 py-2 text-left text-sm transition-colors hover:bg-brand-light/40"
                           >
-                            <span className="font-medium text-slate-900">{hit.name}</span>
-                            <span className="text-xs text-slate-500">{hit.email}</span>
+                            <span className="font-medium text-ink-primary">{hit.name}</span>
+                            <span className="text-xs text-ink-secondary">{hit.email}</span>
                           </button>
                         ))}
                       </div>
@@ -275,13 +279,13 @@ export function ManageSharingPage() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                    <label className="mb-1.5 block text-sm font-medium text-ink-primary">
                       Permission Level
                     </label>
                     <select
                       value={permission}
                       onChange={(e) => setPermission(e.target.value as SharePermission)}
-                      className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink-primary focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-secondary"
                     >
                       <option value="VIEW">VIEW — Preview only (download blocked)</option>
                       <option value="DOWNLOAD">DOWNLOAD — Preview & download original</option>
@@ -290,7 +294,7 @@ export function ManageSharingPage() {
 
                   <Button type="submit" className="w-full" disabled={submitting || !selectedDocId}>
                     <Share2 className="h-4 w-4" />
-                    {submitting ? 'Granting Access...' : 'Share Document'}
+                    <span>{submitting ? 'Granting Access...' : 'Share Document'}</span>
                   </Button>
                 </form>
 
@@ -309,20 +313,20 @@ export function ManageSharingPage() {
             {/* Recipients Table */}
             <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle>Existing Recipients & Revocation</CardTitle>
+                <CardTitle>Existing Recipients</CardTitle>
                 <CardDescription>
                   Changes take effect immediately in MongoDB for every subsequent API request.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {shares.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-slate-500">
+                  <p className="py-8 text-center text-sm text-ink-secondary">
                     This document is strictly private. No shares have been created.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                      <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                         <tr>
                           <th className="py-2.5 pr-3">Recipient</th>
                           <th className="py-2.5 pr-3">Permission</th>
@@ -330,13 +334,13 @@ export function ManageSharingPage() {
                           <th className="py-2.5 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-line">
                         {shares.map((s) => (
                           <tr key={s.id}>
                             <td className="py-3 pr-3">
-                              <div className="font-medium text-slate-900">{s.recipient.name}</div>
-                              <div className="text-xs text-slate-500">{s.recipient.email}</div>
-                              <div className="text-[11px] text-slate-400">
+                              <div className="font-medium text-ink-primary">{s.recipient.name}</div>
+                              <div className="text-xs text-ink-secondary">{s.recipient.email}</div>
+                              <div className="text-[11px] text-ink-secondary/80">
                                 Shared {formatDateTime(s.createdAt)}
                               </div>
                             </td>
@@ -347,7 +351,7 @@ export function ManageSharingPage() {
                                   onChange={(e) =>
                                     handlePermissionChange(s.id, e.target.value as SharePermission)
                                   }
-                                  className="h-8 rounded-md border border-slate-300 bg-white px-2 text-xs font-medium text-slate-800"
+                                  className="h-8 rounded-md border border-line bg-surface px-2 text-xs font-medium text-ink-primary"
                                 >
                                   <option value="VIEW">VIEW</option>
                                   <option value="DOWNLOAD">DOWNLOAD</option>
@@ -363,7 +367,7 @@ export function ManageSharingPage() {
                                 <div>
                                   <Badge variant="danger">Revoked</Badge>
                                   {s.revokedAt && (
-                                    <div className="mt-0.5 text-[10px] text-slate-400">
+                                    <div className="mt-0.5 text-[10px] text-ink-secondary">
                                       {formatDateTime(s.revokedAt)}
                                     </div>
                                   )}
@@ -377,11 +381,11 @@ export function ManageSharingPage() {
                                   size="sm"
                                   onClick={() => handleRevoke(s)}
                                 >
-                                  <ShieldBan className="h-3.5 w-3.5" />
-                                  Revoke
+                                  <ShieldOff className="h-3.5 w-3.5" />
+                                  <span>Revoke</span>
                                 </Button>
                               ) : (
-                                <span className="text-xs text-slate-400">Revoked</span>
+                                <span className="text-xs text-ink-secondary">Revoked</span>
                               )}
                             </td>
                           </tr>

@@ -11,10 +11,10 @@ export function Alert({
   children: React.ReactNode;
 }) {
   const styles = {
-    info: 'border-blue-200 bg-blue-50 text-blue-900',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
+    info: 'border-brand-secondary/40 bg-brand-light/40 text-ink-primary',
+    success: 'border-green-200 bg-green-50 text-green-900',
     warning: 'border-amber-200 bg-amber-50 text-amber-900',
-    danger: 'border-rose-200 bg-rose-50 text-rose-900',
+    danger: 'border-red-200 bg-red-50 text-status-error',
   };
 
   return (

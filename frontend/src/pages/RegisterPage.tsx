@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, LockKeyhole, ShieldCheck } from 'lucide-react';
-import { TrustVaultLogo } from '@/components/TrustVaultLogo';
+import { CheckCircle2, UserPlus } from 'lucide-react';
+import { AuvaultLogo } from '@/components/AuvaultLogo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,10 +21,10 @@ export function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const checks = [
-    { label: 'At least 10 characters', ok: password.length >= 10 },
-    { label: 'Uppercase & lowercase letters', ok: /[A-Z]/.test(password) && /[a-z]/.test(password) },
-    { label: 'At least one number', ok: /[0-9]/.test(password) },
-    { label: 'At least one special character', ok: /[^A-Za-z0-9]/.test(password) },
+    { label: '10+ characters', ok: password.length >= 10 },
+    { label: 'Upper & lowercase', ok: /[A-Z]/.test(password) && /[a-z]/.test(password) },
+    { label: 'At least 1 number', ok: /[0-9]/.test(password) },
+    { label: 'Special character', ok: /[^A-Za-z0-9]/.test(password) },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -46,22 +46,18 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
       <div className="mb-6">
         <Link to="/">
-          <TrustVaultLogo />
+          <AuvaultLogo size="lg" />
         </Link>
       </div>
 
-      <Card className="w-full max-w-md border-slate-200 bg-white shadow-xl">
+      <Card className="w-full max-w-md border-line bg-surface">
         <CardHeader className="space-y-1">
-          <div className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Create Secure Account
-          </div>
-          <CardTitle className="text-2xl">Register for TrustVault</CardTitle>
+          <CardTitle className="text-xl">Create your Auvault account</CardTitle>
           <CardDescription>
-            Passwords are hashed with Argon2id and sessions use HTTP-only cookies.
+            Store and share confidential documents with server-enforced access control.
           </CardDescription>
         </CardHeader>
 
@@ -74,7 +70,7 @@ export function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="name">
+              <label className="mb-1.5 block text-sm font-medium text-ink-primary" htmlFor="name">
                 Full Name
               </label>
               <Input
@@ -89,7 +85,7 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="email">
+              <label className="mb-1.5 block text-sm font-medium text-ink-primary" htmlFor="email">
                 Email Address
               </label>
               <Input
@@ -104,7 +100,7 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="password">
+              <label className="mb-1.5 block text-sm font-medium text-ink-primary" htmlFor="password">
                 Password
               </label>
               <Input
@@ -120,8 +116,8 @@ export function RegisterPage() {
                 {checks.map((c) => (
                   <li
                     key={c.label}
-                    className={`flex items-center gap-1 ${
-                      c.ok ? 'text-emerald-700' : 'text-slate-400'
+                    className={`flex items-center gap-1.5 ${
+                      c.ok ? 'text-status-success' : 'text-ink-secondary'
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -133,7 +129,7 @@ export function RegisterPage() {
 
             <div>
               <label
-                className="mb-1.5 block text-sm font-medium text-slate-700"
+                className="mb-1.5 block text-sm font-medium text-ink-primary"
                 htmlFor="confirmPassword"
               >
                 Confirm Password
@@ -150,14 +146,14 @@ export function RegisterPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
-              <LockKeyhole className="h-4 w-4" />
-              {submitting ? 'Creating Vault Account...' : 'Create Account'}
+              <UserPlus className="h-4 w-4" />
+              <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-600">
+          <p className="mt-5 text-center text-sm text-ink-secondary">
             Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-700">
+            <Link to="/login" className="font-semibold text-brand-primary hover:underline">
               Sign in
             </Link>
           </p>

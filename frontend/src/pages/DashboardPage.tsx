@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
-  FileLock2,
-  FolderKey,
+  FileText,
+  FolderOpen,
   Share2,
-  ShieldBan,
   ShieldCheck,
-  UploadCloud,
+  ShieldOff,
+  Upload,
 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Alert } from '@/components/ui/alert';
@@ -44,42 +44,42 @@ export function DashboardPage() {
   const statCards = data
     ? [
         {
-          label: 'Total Owned Documents',
+          label: 'Owned Documents',
           value: data.stats.totalOwnedDocuments,
-          icon: FileLock2,
-          color: 'text-blue-600 bg-blue-50',
+          icon: FileText,
+          iconClass: 'bg-brand-light text-brand-primary',
         },
         {
           label: 'Shared With Others',
           value: data.stats.documentsSharedWithOthers,
           icon: Share2,
-          color: 'text-violet-600 bg-violet-50',
+          iconClass: 'bg-brand-light text-brand-primary',
         },
         {
           label: 'Shared With Me',
           value: data.stats.documentsSharedWithMe,
-          icon: FolderKey,
-          color: 'text-emerald-600 bg-emerald-50',
+          icon: FolderOpen,
+          iconClass: 'bg-brand-light text-brand-primary',
         },
         {
           label: 'Active Permissions',
           value: data.stats.activeSharingPermissions,
           icon: ShieldCheck,
-          color: 'text-sky-600 bg-sky-50',
+          iconClass: 'bg-green-50 text-status-success',
         },
         {
-          label: 'Revoked Permissions',
+          label: 'Revoked Shares',
           value: data.stats.revokedPermissions,
-          icon: ShieldBan,
-          color: 'text-rose-600 bg-rose-50',
+          icon: ShieldOff,
+          iconClass: 'bg-red-50 text-status-error',
         },
       ]
     : [];
 
   return (
     <Layout
-      title="Security Dashboard"
-      subtitle="Live database overview of your vault documents, active shares, and audit trail"
+      title="Dashboard"
+      subtitle="Overview of your private documents, active shares, and recent activity"
     >
       {error && (
         <Alert variant="danger" className="mb-6">
@@ -87,27 +87,27 @@ export function DashboardPage() {
         </Alert>
       )}
 
-      {/* Quick Actions */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-navy-900 p-5 text-white shadow-sm">
+      {/* Action Strip */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5">
         <div>
-          <h2 className="text-base font-semibold sm:text-lg">
-            Your Documents. Your Control. Your Security.
+          <h2 className="text-base font-semibold text-ink-primary">
+            Your Documents. Securely Stored.
           </h2>
-          <p className="text-xs text-slate-300 sm:text-sm">
-            All files default to private access until you explicitly grant a permission.
+          <p className="mt-0.5 text-sm text-ink-secondary">
+            Files remain private by default until you explicitly share them.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <Link to="/upload">
             <Button>
-              <UploadCloud className="h-4 w-4" />
-              Quick Upload
+              <Upload className="h-4 w-4" />
+              <span>Upload Document</span>
             </Button>
           </Link>
           <Link to="/sharing">
-            <Button variant="violet">
+            <Button variant="outline">
               <Share2 className="h-4 w-4" />
-              Quick Share
+              <span>Manage Sharing</span>
             </Button>
           </Link>
         </div>
@@ -116,7 +116,7 @@ export function DashboardPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="h-28 animate-pulse rounded-xl bg-white p-5 shadow-sm" />
+            <div key={idx} className="h-24 animate-pulse rounded-xl border border-line bg-surface" />
           ))}
         </div>
       ) : (
@@ -130,10 +130,10 @@ export function DashboardPage() {
                   <Card key={card.label}>
                     <CardContent className="flex items-center justify-between p-5">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">{card.label}</p>
-                        <p className="mt-1.5 text-2xl font-bold text-slate-900">{card.value}</p>
+                        <p className="text-xs font-medium text-ink-secondary">{card.label}</p>
+                        <p className="mt-1.5 text-2xl font-bold text-ink-primary">{card.value}</p>
                       </div>
-                      <div className={`rounded-xl p-2.5 ${card.color}`}>
+                      <div className={`rounded-lg p-2.5 ${card.iconClass}`}>
                         <Icon className="h-5 w-5" />
                       </div>
                     </CardContent>
@@ -148,33 +148,43 @@ export function DashboardPage() {
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                   <div>
                     <CardTitle>Recent Uploads</CardTitle>
-                    <CardDescription>Your latest confidential files</CardDescription>
+                    <CardDescription>Your latest stored documents</CardDescription>
                   </div>
-                  <Link to="/documents" className="text-xs font-semibold text-blue-600 hover:underline">
+                  <Link
+                    to="/documents"
+                    className="text-xs font-semibold text-brand-primary hover:underline"
+                  >
                     View all
                   </Link>
                 </CardHeader>
                 <CardContent>
                   {data.recentUploads.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">
-                      No documents uploaded yet.
-                    </p>
+                    <div className="py-8 text-center">
+                      <p className="text-sm text-ink-secondary">No documents uploaded yet.</p>
+                      <Link to="/upload" className="mt-3 inline-block">
+                        <Button size="sm" variant="secondary">
+                          Upload your first file
+                        </Button>
+                      </Link>
+                    </div>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {data.recentUploads.map((doc) => (
                         <div key={doc.id} className="flex items-center justify-between py-3">
                           <div className="min-w-0 pr-3">
                             <Link
                               to={`/documents/${doc.id}`}
-                              className="block truncate text-sm font-medium text-slate-900 hover:text-blue-600"
+                              className="block truncate text-sm font-medium text-ink-primary hover:text-brand-primary"
                             >
                               {doc.title}
                             </Link>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-ink-secondary">
                               {doc.originalFilename} · {formatBytes(doc.fileSize)}
                             </p>
                           </div>
-                          <Badge>{getFileTypeLabel(doc.mimeType, doc.originalFilename)}</Badge>
+                          <Badge variant="neutral">
+                            {getFileTypeLabel(doc.mimeType, doc.originalFilename)}
+                          </Badge>
                         </div>
                       ))}
                     </div>
@@ -187,33 +197,36 @@ export function DashboardPage() {
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                   <div>
                     <CardTitle>Shared With Me</CardTitle>
-                    <CardDescription>Active documents you can access</CardDescription>
+                    <CardDescription>Documents shared with your account</CardDescription>
                   </div>
-                  <Link to="/shared" className="text-xs font-semibold text-blue-600 hover:underline">
+                  <Link
+                    to="/shared"
+                    className="text-xs font-semibold text-brand-primary hover:underline"
+                  >
                     View all
                   </Link>
                 </CardHeader>
                 <CardContent>
                   {data.recentSharedWithMe.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-slate-500">
+                    <p className="py-8 text-center text-sm text-ink-secondary">
                       No active shared documents.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {data.recentSharedWithMe.map((item) => (
                         <div key={item.shareId} className="flex items-center justify-between py-3">
                           <div className="min-w-0 pr-3">
                             <Link
                               to={`/documents/${item.document.id}`}
-                              className="block truncate text-sm font-medium text-slate-900 hover:text-blue-600"
+                              className="block truncate text-sm font-medium text-ink-primary hover:text-brand-primary"
                             >
                               {item.document.title}
                             </Link>
-                            <p className="truncate text-xs text-slate-500">
+                            <p className="truncate text-xs text-ink-secondary">
                               From {item.owner.name} ({item.owner.email})
                             </p>
                           </div>
-                          <Badge variant={item.permission === 'DOWNLOAD' ? 'violet' : 'default'}>
+                          <Badge variant={item.permission === 'DOWNLOAD' ? 'teal' : 'default'}>
                             {item.permission}
                           </Badge>
                         </div>
@@ -224,25 +237,30 @@ export function DashboardPage() {
               </Card>
             </div>
 
-            {/* Recent Audit Events */}
+            {/* Recent Activity */}
             <Card className="mt-6">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                 <div className="flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-blue-600" />
+                  <Activity className="h-4 w-4 text-brand-primary" />
                   <div>
-                    <CardTitle>Recent Security Activity</CardTitle>
-                    <CardDescription>Immutable hash-chained audit events</CardDescription>
+                    <CardTitle>Recent Activity</CardTitle>
+                    <CardDescription>Hash-chained audit events for your account</CardDescription>
                   </div>
                 </div>
-                <Link to="/audit" className="text-xs font-semibold text-blue-600 hover:underline">
-                  Full Audit Log
+                <Link
+                  to="/audit"
+                  className="text-xs font-semibold text-brand-primary hover:underline"
+                >
+                  View Activity Logs
                 </Link>
               </CardHeader>
               <CardContent>
                 {data.recentAuditEvents.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-slate-500">No audit events recorded yet.</p>
+                  <p className="py-8 text-center text-sm text-ink-secondary">
+                    No activity recorded yet.
+                  </p>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-line">
                     {data.recentAuditEvents.map((ev) => (
                       <div
                         key={ev.id}
@@ -254,17 +272,17 @@ export function DashboardPage() {
                               ev.action === 'ACCESS_DENIED' || ev.action === 'ACCESS_REVOKED'
                                 ? 'danger'
                                 : ev.action === 'DOCUMENT_SHARED'
-                                  ? 'violet'
-                                  : 'default'
+                                  ? 'default'
+                                  : 'neutral'
                             }
                           >
                             {ev.action}
                           </Badge>
-                          <span className="text-sm text-slate-700">
+                          <span className="text-sm text-ink-primary">
                             {ev.document?.title || ev.actor?.email || 'Account Event'}
                           </span>
                         </div>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-ink-secondary">
                           {formatDateTime(ev.timestamp)}
                         </span>
                       </div>

@@ -14,10 +14,10 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-navy-950 text-slate-200">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-ink-secondary">
         <div className="flex items-center gap-3 text-sm font-medium">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-          Verifying authenticated session...
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
+          Verifying session...
         </div>
       </div>
     );

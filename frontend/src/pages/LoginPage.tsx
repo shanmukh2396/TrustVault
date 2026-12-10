@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
-import { TrustVaultLogo } from '@/components/TrustVaultLogo';
+import { Lock } from 'lucide-react';
+import { AuvaultLogo } from '@/components/AuvaultLogo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,22 +35,18 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-navy-950 px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
       <div className="mb-6">
         <Link to="/">
-          <TrustVaultLogo />
+          <AuvaultLogo size="lg" />
         </Link>
       </div>
 
-      <Card className="w-full max-w-md border-slate-200 bg-white shadow-xl">
+      <Card className="w-full max-w-md border-line bg-surface">
         <CardHeader className="space-y-1">
-          <div className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Authenticated Vault Access
-          </div>
-          <CardTitle className="text-2xl">Sign in to TrustVault</CardTitle>
+          <CardTitle className="text-xl">Sign in to Auvault</CardTitle>
           <CardDescription>
-            Every login attempt is rate-limited and recorded in the security audit trail.
+            Access your private documents and shared files securely.
           </CardDescription>
         </CardHeader>
 
@@ -63,7 +59,7 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="email">
+              <label className="mb-1.5 block text-sm font-medium text-ink-primary" htmlFor="email">
                 Email Address
               </label>
               <Input
@@ -78,7 +74,7 @@ export function LoginPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="password">
+              <label className="mb-1.5 block text-sm font-medium text-ink-primary" htmlFor="password">
                 Password
               </label>
               <Input
@@ -93,15 +89,15 @@ export function LoginPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={submitting}>
-              <LockKeyhole className="h-4 w-4" />
-              {submitting ? 'Authenticating...' : 'Sign In'}
+              <Lock className="h-4 w-4" />
+              <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
             </Button>
           </form>
 
-          <p className="mt-5 text-center text-sm text-slate-600">
-            Need an account?{' '}
-            <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-700">
-              Create one
+          <p className="mt-5 text-center text-sm text-ink-secondary">
+            Don&apos;t have an account?{' '}
+            <Link to="/register" className="font-semibold text-brand-primary hover:underline">
+              Sign up
             </Link>
           </p>
         </CardContent>

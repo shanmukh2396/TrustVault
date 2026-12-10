@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   Download,
   Eye,
-  FileLock2,
+  FileText,
   Share2,
   Trash2,
-  UploadCloud,
+  Upload,
 } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Alert } from '@/components/ui/alert';
@@ -57,7 +57,7 @@ export function MyDocumentsPage() {
   };
 
   const handleDelete = async (doc: DocumentItem) => {
-    if (!window.confirm(`Permanently delete "${doc.title}"? Audit history will be preserved.`)) {
+    if (!window.confirm(`Permanently delete "${doc.title}"? Activity history will be preserved.`)) {
       return;
     }
     setDeletingId(doc.id);
@@ -75,16 +75,16 @@ export function MyDocumentsPage() {
   return (
     <Layout
       title="My Documents"
-      subtitle="Private by default — only you can access them until explicitly shared"
+      subtitle="Private by default — only accessible to you unless explicitly shared"
     >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="text-sm text-slate-600">
-          {documents.length} confidential {documents.length === 1 ? 'document' : 'documents'} stored
-        </div>
+        <p className="text-sm text-ink-secondary">
+          {documents.length} {documents.length === 1 ? 'document' : 'documents'} stored
+        </p>
         <Link to="/upload">
           <Button>
-            <UploadCloud className="h-4 w-4" />
-            Upload Document
+            <Upload className="h-4 w-4" />
+            <span>Upload Document</span>
           </Button>
         </Link>
       </div>
@@ -98,24 +98,28 @@ export function MyDocumentsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileLock2 className="h-5 w-5 text-blue-600" />
-            Owned Vault Files
+            <FileText className="h-4 w-4 text-brand-primary" />
+            <span>Owned Documents</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <p className="py-8 text-center text-sm text-slate-500">Loading documents...</p>
+            <p className="py-10 text-center text-sm text-ink-secondary">Loading documents...</p>
           ) : documents.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="text-sm text-slate-500">You have not uploaded any documents yet.</p>
+              <FileText className="mx-auto h-10 w-10 text-ink-secondary/50" />
+              <p className="mt-3 text-sm font-medium text-ink-primary">No documents uploaded yet</p>
+              <p className="mt-1 text-xs text-ink-secondary">
+                Upload your first file to store it privately in Auvault.
+              </p>
               <Link to="/upload" className="mt-4 inline-block">
-                <Button>Upload Your First Document</Button>
+                <Button>Upload Document</Button>
               </Link>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <thead className="border-b border-line text-xs uppercase text-ink-secondary">
                   <tr>
                     <th className="py-3 pr-4">Document</th>
                     <th className="py-3 pr-4">Type</th>
@@ -126,39 +130,43 @@ export function MyDocumentsPage() {
                     <th className="py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line">
                   {documents.map((doc) => (
-                    <tr key={doc.id} className="hover:bg-slate-50/80">
+                    <tr key={doc.id} className="transition-colors hover:bg-canvas/70">
                       <td className="py-3.5 pr-4">
                         <Link
                           to={`/documents/${doc.id}`}
-                          className="font-semibold text-slate-900 hover:text-blue-600"
+                          className="font-semibold text-ink-primary hover:text-brand-primary"
                         >
                           {doc.title}
                         </Link>
-                        <div className="text-xs text-slate-500">{doc.originalFilename}</div>
+                        <div className="text-xs text-ink-secondary">{doc.originalFilename}</div>
                       </td>
                       <td className="py-3.5 pr-4">
                         <Badge variant="neutral">
                           {getFileTypeLabel(doc.mimeType, doc.originalFilename)}
                         </Badge>
                       </td>
-                      <td className="py-3.5 pr-4 text-slate-600">{formatBytes(doc.fileSize)}</td>
-                      <td className="py-3.5 pr-4 text-slate-600">{formatDateTime(doc.createdAt)}</td>
-                      <td className="py-3.5 pr-4 font-medium text-slate-700">
+                      <td className="py-3.5 pr-4 text-ink-secondary">
+                        {formatBytes(doc.fileSize)}
+                      </td>
+                      <td className="py-3.5 pr-4 text-ink-secondary">
+                        {formatDateTime(doc.createdAt)}
+                      </td>
+                      <td className="py-3.5 pr-4 font-medium text-ink-primary">
                         {doc.activeRecipientCount ?? 0} active
                       </td>
                       <td className="py-3.5 pr-4">
-                        <Badge variant={doc.sharingStatus === 'SHARED' ? 'violet' : 'success'}>
+                        <Badge variant={doc.sharingStatus === 'SHARED' ? 'default' : 'success'}>
                           {doc.sharingStatus === 'SHARED' ? 'Shared' : 'Private'}
                         </Badge>
                       </td>
                       <td className="py-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <Link to={`/documents/${doc.id}`}>
-                            <Button variant="outline" size="sm" title="View Document">
+                            <Button variant="outline" size="sm" title="Preview Document">
                               <Eye className="h-3.5 w-3.5" />
-                              View
+                              <span>View</span>
                             </Button>
                           </Link>
                           <Button
@@ -170,9 +178,9 @@ export function MyDocumentsPage() {
                             <Download className="h-3.5 w-3.5" />
                           </Button>
                           <Link to={`/documents/${doc.id}/sharing`}>
-                            <Button variant="outline" size="sm" title="Manage Permissions">
+                            <Button variant="outline" size="sm" title="Manage Sharing">
                               <Share2 className="h-3.5 w-3.5" />
-                              Share
+                              <span>Share</span>
                             </Button>
                           </Link>
                           <Button

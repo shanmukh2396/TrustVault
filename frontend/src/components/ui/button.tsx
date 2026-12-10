@@ -3,21 +3,20 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-secondary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-blue-600 text-white shadow-sm hover:bg-blue-700 active:scale-[0.99]',
-        violet: 'bg-violet-600 text-white shadow-sm hover:bg-violet-700 active:scale-[0.99]',
-        destructive: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700',
-        outline: 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
-        ghost: 'text-slate-700 hover:bg-slate-100',
-        navy: 'bg-navy-800 text-white hover:bg-navy-700 border border-slate-700/60',
+        default: 'bg-brand-primary text-white hover:bg-brand-hover',
+        secondary: 'bg-brand-light text-brand-primary hover:bg-brand-light/80 border border-brand-secondary/30',
+        destructive: 'bg-status-error text-white hover:bg-red-700',
+        outline: 'border border-line bg-surface text-ink-primary hover:bg-canvas',
+        ghost: 'text-ink-secondary hover:bg-canvas hover:text-ink-primary',
       },
       size: {
         default: 'h-10 px-4 py-2',
         sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-lg px-6 text-base',
+        lg: 'h-11 rounded-lg px-6 text-sm font-semibold',
         icon: 'h-9 w-9',
       },
     },
