@@ -1225,3 +1225,327 @@ api/documents/upload:1  Failed to load resource: the server responded with a sta
 solve this issue and push the changes to github
 
 10th Prompt Used:
+# Auvault – Complete UI Redesign, Testing and GitHub Deployment
+
+Act as a senior full-stack developer, UI/UX designer, and GitHub workflow engineer.
+
+I want you to redesign my existing project and transform it into a clean, modern, professional document-storage application named **Auvault**.
+
+Your responsibility is not just to modify the UI. You must also test the complete application, fix any issues introduced by your changes, and push the verified changes to my existing GitHub repository.
+
+**IMPORTANT: Do not create a new project or repository. Work directly with my existing project and GitHub repository.**
+
+## 1. Inspect the Existing Project
+
+Before making changes:
+
+- Inspect the entire project structure.
+- Identify the frontend and backend frameworks.
+- Identify existing components, routes, API integrations, and styling.
+- Check the current Git branch and working tree.
+- Inspect the existing GitHub remote.
+- Identify existing uncommitted changes and preserve them.
+- Understand the MongoDB integration and existing authentication implementation.
+
+Do not overwrite existing work or remove important functionality.
+
+## 2. Change Project Branding to Auvault
+
+- Change the application name to **Auvault** throughout the project.
+- Update the browser title, navigation bar, sidebar, login, signup, dashboard, and other visible branding.
+- Remove old project branding from the UI.
+- Keep the name consistent across all pages.
+
+## 3. Set the Supplied Logo
+
+Use the first attached image as the official Auvault logo.
+
+- Save it in the appropriate public assets folder.
+- Use the actual supplied image.
+- Maintain the original aspect ratio.
+- Display it in the navbar, sidebar, login page, signup page, and other appropriate locations.
+- Do not replace it with an emoji or a different icon.
+- Ensure the image loads correctly in production.
+
+## 4. Apply the Fresh Teal Colour Palette
+
+Use this colour palette consistently throughout the application:
+
+- Primary Teal: `#0F766E`
+- Secondary Teal: `#14B8A6`
+- Light Teal: `#CCFBF1`
+- Background: `#F8FAFC`
+- White: `#FFFFFF`
+- Primary Text: `#0F172A`
+- Secondary Text: `#64748B`
+- Border: `#E2E8F0`
+- Success: `#16A34A`
+- Error: `#DC2626`
+
+Use teal for primary buttons, active navigation items, links, and important actions.
+
+Keep the overall appearance light, clean, and professional. Avoid excessive gradients, shadows, and decorative colours.
+
+Create reusable theme variables instead of repeatedly hardcoding colours.
+
+## 5. Make the Sidebar Fixed
+
+The sidebar must remain in a constant position while navigating and scrolling.
+
+Requirements:
+
+- Fixed on the left side of the desktop viewport.
+- Approximately 250px wide.
+- Full viewport height.
+- Sidebar content must not scroll with the main page.
+- Only the main content area should scroll.
+- Active navigation items should use the Fresh Teal colour.
+- Keep the logo and navigation items properly aligned.
+- Prevent overlap between the sidebar and main content.
+- On mobile, convert it into a responsive collapsible drawer.
+
+Keep existing navigation routes and features. Organize them clearly, such as:
+
+- Dashboard
+- My Documents
+- Shared With Me
+- Activity Logs
+- Settings
+- Logout
+
+## 6. Redesign the Homepage
+
+Use the second attached image as the layout reference.
+
+Do not copy TeraBox branding, text, logo, mascot, or proprietary graphics.
+
+Create an original Auvault homepage inspired by its clean layout.
+
+### Header
+
+- Auvault logo and name on the left.
+- Simple navigation links on the right.
+- Login and Sign Up buttons.
+- White background.
+- Responsive layout.
+
+### Hero section
+
+Use a two-column desktop layout.
+
+Left side:
+
+Main heading:
+
+"Your Documents. Securely Stored."
+
+Description:
+
+"Store, manage, and share your important documents with confidence. A simple and secure space for everything that matters."
+
+Buttons:
+
+- Get Started
+- Login
+
+Right side:
+
+- A clean illustration related to secure cloud document storage.
+- Include documents, cloud storage, and a subtle security/shield concept.
+- Use a balanced illustration that complements the heading.
+- Do not use the TeraBox mascot.
+
+### Homepage styling
+
+- White background.
+- Subtle light-teal decorative elements.
+- Clean typography.
+- Plenty of whitespace.
+- Simple buttons.
+- Minimal shadows.
+- Responsive layout for desktop, tablet, and mobile.
+
+## 7. Redesign All Existing Pages
+
+Apply the same visual design to:
+
+- Homepage
+- Login
+- Signup
+- Dashboard
+- My Documents
+- Shared With Me
+- Document Upload
+- Document Preview
+- Activity Logs
+- Settings
+- Error and empty states
+
+Use simple cards, readable typography, consistent spacing, clear forms, subtle borders, and practical layouts.
+
+Make the UI look naturally designed by a professional human designer.
+
+Avoid generic AI-generated dashboard patterns, excessive gradients, glassmorphism, unnecessary animations, random decorations, oversized headings, and too many cards.
+
+## 8. Preserve Existing Functionality and Security
+
+Do not break or remove any existing backend functionality.
+
+Preserve:
+
+- MongoDB integration.
+- User registration and login.
+- Authentication and session handling.
+- Document upload and storage.
+- Private-by-default document access.
+- Document sharing with registered users.
+- View and download permissions.
+- Server-side authorization.
+- Immediate share revocation.
+- Document deletion permissions.
+- Audit and activity logging.
+- Existing API endpoints.
+- Frontend-backend integration.
+
+Do not replace the database, bypass authentication, expose private document URLs, or replace actual API data with dummy data.
+
+Only make backend changes when necessary, and explain them.
+
+## 9. Testing Before GitHub Push
+
+After implementing the redesign, perform the following checks.
+
+### Frontend tests
+
+- Install dependencies if required.
+- Run the frontend build.
+- Fix TypeScript and compilation errors.
+- Check all pages and routes.
+- Verify the logo.
+- Verify the Fresh Teal palette.
+- Verify the fixed sidebar.
+- Check responsive layouts.
+- Check all navigation links and buttons.
+- Check the browser console for errors.
+
+### Backend and integration tests
+
+- Verify MongoDB connectivity.
+- Test registration and login.
+- Test session handling.
+- Test document uploads.
+- Test document viewing.
+- Test sharing permissions.
+- Test download permissions.
+- Test revocation.
+- Test unauthorized access.
+- Test document deletion permissions.
+- Verify audit logs.
+
+### Security checks
+
+Verify that:
+
+- Unauthorized users cannot access private documents.
+- VIEW permission does not allow downloading.
+- DOWNLOAD permission allows viewing and downloading.
+- Revoked users cannot make new document requests successfully.
+- Non-owners cannot share, revoke, or delete documents.
+- Required audit events are generated exactly once per logical action.
+
+Run the existing automated test suite and add or update tests where necessary.
+
+Do not claim that a test passed unless it was actually executed successfully.
+
+## 10. GitHub Commit and Push – Mandatory
+
+After all implementation and testing are complete, push the changes to my existing GitHub repository.
+
+Follow this exact workflow:
+
+### Step 1: Inspect Git
+
+Run:
+
+- `git status`
+- `git branch --show-current`
+- `git remote -v`
+
+Check the existing branch and GitHub remote.
+
+Do not create a new repository.
+
+### Step 2: Protect Existing Work
+
+- Do not overwrite unrelated uncommitted changes.
+- Do not delete existing branches.
+- Do not force-push.
+- Do not rewrite Git history.
+- Do not commit `.env` files, passwords, MongoDB credentials, API keys, session secrets, or other sensitive information.
+- Ensure `.gitignore` properly excludes environment files, build outputs, dependencies, and sensitive files.
+- Keep `.env.example` with placeholder values only.
+
+### Step 3: Review Changes
+
+Run:
+
+- `git diff --check`
+- `git status`
+- Review the complete change summary.
+
+Ensure only intended project changes are included.
+
+### Step 4: Commit
+
+If all tests and builds pass, stage the intended changes and create a meaningful commit.
+
+Use this commit message:
+
+`feat: redesign Auvault UI with Fresh Teal theme`
+
+### Step 5: Push
+
+Push the commit to the existing GitHub remote and the existing working branch.
+
+Use the appropriate command based on the current branch, for example:
+
+`git push origin <current-branch>`
+
+If GitHub authentication is required, ask me to authenticate through the available Git credential manager or browser flow.
+
+Never ask me to paste a GitHub password or personal access token into the chat or source code.
+
+If the push is rejected because the remote has newer commits, inspect and safely reconcile the changes. Do not force-push.
+
+If authentication, network access, or a repository permission prevents the push, explain the exact issue and provide the appropriate next step. Do not claim that the changes were pushed.
+
+## 11. Final Report
+
+After completing the work, provide:
+
+1. Summary of the Auvault redesign.
+2. Pages and components modified.
+3. Logo asset location.
+4. Fresh Teal theme implementation details.
+5. Sidebar positioning and responsive behaviour.
+6. Frontend build and test results.
+7. Backend and security test results.
+8. Git commit hash.
+9. GitHub repository and branch.
+10. Push status and any remaining issues.
+
+## FINAL EXECUTION INSTRUCTION
+
+Complete the work in this order:
+
+**Inspect project → Implement redesign → Preserve functionality → Run tests → Fix errors → Review Git changes → Commit → Push to GitHub → Provide final report.**
+
+Do not stop after creating a design or modifying a few components.
+
+Do not push untested or broken changes.
+
+Do not claim successful GitHub deployment without verifying the push result.
+
+The final application must look simple, elegant, responsive, professional, and consistent with the Auvault brand.
+
+11th prompt
